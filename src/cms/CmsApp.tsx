@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import type { Assessment } from "@/lib/content/assessments";
 import type { GrammarPoint } from "@/lib/content/grammar";
 import type { Locale, Localized, Question, Word } from "@/lib/content/types";
@@ -32,7 +33,7 @@ const button =
   "press inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm";
 const primary = "press inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-4 text-sm text-accent-foreground";
 
-export function CmsApp({ studyHref }: { studyHref?: string }) {
+export function CmsApp() {
   const hydrated = useCms((state) => state.hydrated);
   useEffect(() => {
     void Promise.resolve(useCms.persist.rehydrate()).finally(() => {
@@ -43,7 +44,7 @@ export function CmsApp({ studyHref }: { studyHref?: string }) {
   if (!hydrated) {
     return <p className="px-4 py-10 text-sm text-muted-foreground">Kotoba CMS</p>;
   }
-  return <Studio studyHref={studyHref} />;
+  return <Studio />;
 }
 
 function section(view: View) {
@@ -54,7 +55,7 @@ function section(view: View) {
   return "home";
 }
 
-function Studio({ studyHref }: { studyHref?: string }) {
+function Studio() {
   const locale = useCms((state) => state.locale);
   const setLocale = useCms((state) => state.setLocale);
   const courses = useCms((state) => state.courses);
@@ -132,11 +133,9 @@ function Studio({ studyHref }: { studyHref?: string }) {
               }}
             />
           </label>
-          {studyHref ? (
-            <a className={button} href={studyHref}>
-              {cmsCopy.study[locale]}
-            </a>
-          ) : null}
+          <Link to="/" className={button}>
+            {cmsCopy.study[locale]}
+          </Link>
         </div>
       </header>
 

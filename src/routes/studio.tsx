@@ -6,5 +6,5 @@ export const Route = createFileRoute("/studio")({
 });
 
 function StudioPage() {
-  return <CmsApp studyHref="/" />;
+  return <CmsApp />;
 }
