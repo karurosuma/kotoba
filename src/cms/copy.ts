@@ -27,7 +27,10 @@ export const cmsCopy = {
   importFile: t("コースを読み込む", "匯入課程"),
   reset: t("同梱コースに戻す", "還原內建課程"),
   resetConfirm: t("編集内容を同梱のN5コースに戻しますか。", "要用內建的 N5 課程取代你的修改嗎？"),
-  saved: t("コースファイルを保存しました。", "已儲存課程檔。"),
+  saved: t(
+    "course.json を保存しました。content/course.json として push すると、サイトが再ビルドされます。",
+    "已下載 course.json。放到倉庫的 content/course.json 再 push，網站會自動重建。",
+  ),
   loaded: t("コースを読み込みました。", "已匯入課程。"),
   invalid: t("Kotobaのコースファイルではありません。", "這不是 Kotoba 的課程檔。"),
   importConfirm: t("この端末のコースをファイルで置き換えますか。", "要用這個檔案取代這台裝置上的課程嗎？"),

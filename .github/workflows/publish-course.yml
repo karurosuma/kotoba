@@ -1,0 +1,38 @@
+name: Publish course
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - content/course.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-course
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:pages
+      - name: Commit the published site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs index.html 404.html assets favicon.svg og.jpg .nojekyll
+          if git diff --cached --quiet; then
+            echo "Published site already matches this course."
+            exit 0
+          fi
+          git commit -m "Publish course"
+          git push

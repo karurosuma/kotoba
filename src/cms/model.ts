@@ -43,7 +43,7 @@ const word = z.object({
   romaji: text,
   meaning: localized,
   note: localized.optional(),
-  forms: z.array(form).max(12).optional(),
+  forms: z.array(form).max(20).optional(),
   verbClass: z.enum(["godan", "ichidan", "irregular"]).optional(),
   adjKind: z.enum(["i", "na"]).optional(),
   examples: z.array(example).max(8),
@@ -124,7 +124,7 @@ export function emptyLocalized(): Localized {
   return { ja: "", zh: "" };
 }
 
-export function bundledCourse(): Course {
+export function seedFromModules(): Course {
   return {
     words: structuredClone(words),
     grammar: structuredClone(grammarPoints),
@@ -133,6 +133,39 @@ export function bundledCourse(): Course {
     sentences: structuredClone(sentenceDrills),
     assessments: structuredClone(assessments),
   };
+}
+
+const publishedFiles = import.meta.glob("../../content/course.json", {
+  eager: true,
+  import: "default",
+}) as Record<string, unknown>;
+
+/** The file committed at content/course.json, or null when the repo has no export yet. */
+export function publishedCourse(): Course | null {
+  const raw = Object.values(publishedFiles)[0];
+  if (!raw) return null;
+  const parsed = courseFileSchema.safeParse(raw);
+  if (!parsed.success) {
+    const detail = parsed.error.issues
+      .slice(0, 5)
+      .map((issue) => `${issue.path.join(".") || "file"}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`content/course.json is not a Kotoba course export. ${detail}`);
+  }
+  const course = parsed.data.course;
+  const seed = seedFromModules();
+  return {
+    words: course.words,
+    grammar: course.grammar,
+    particles: course.particles?.length ? course.particles : seed.particles,
+    articles: course.articles?.length ? course.articles : seed.articles,
+    sentences: course.sentences,
+    assessments: course.assessments,
+  };
+}
+
+export function bundledCourse(): Course {
+  return publishedCourse() ?? seedFromModules();
 }
 
 export const seedCourse = bundledCourse();
@@ -210,7 +243,7 @@ export function downloadCourse(course: Course) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `kotoba-course-${exportedAt.slice(0, 10)}.json`;
+  link.download = "course.json";
   document.body.appendChild(link);
   link.click();
   link.remove();
