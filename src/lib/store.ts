@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { courseCatalog } from "@/cms/model";
 import type { Locale } from "./content/types";
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -24,10 +25,22 @@ export type Attempt = {
   at: number;
 };
 
+type CourseSlice = {
+  words: Record<string, WordStat>;
+  grammarDone: Record<string, boolean>;
+  particlesDone: Record<string, boolean>;
+  articlesDone: Record<string, boolean>;
+  attempts: Attempt[];
+};
+
+const defaultCourseId = courseCatalog[0]?.id ?? "n5";
+
 type ProgressState = {
   locale: Locale;
   theme: ThemeMode;
   showRomaji: boolean;
+  courseId: string;
+  books: Record<string, CourseSlice>;
   xp: number;
   streak: number;
   lastStudyDate: string | null;
@@ -39,6 +52,7 @@ type ProgressState = {
   setLocale: (locale: Locale) => void;
   setTheme: (theme: ThemeMode) => void;
   setShowRomaji: (value: boolean) => void;
+  setCourse: (id: string) => void;
   gradeWord: (id: string, grade: Grade) => void;
   recordAttempt: (attempt: Attempt) => void;
   markGrammar: (id: string) => void;
@@ -81,10 +95,26 @@ function freshStat(): WordStat {
   return { correct: 0, incorrect: 0, seen: 0, ease: 2.3, interval: 0, due: 0 };
 }
 
+function emptySlice(): CourseSlice {
+  return { words: {}, grammarDone: {}, particlesDone: {}, articlesDone: {}, attempts: [] };
+}
+
+function sliceOf(state: CourseSlice): CourseSlice {
+  return {
+    words: state.words,
+    grammarDone: state.grammarDone,
+    particlesDone: state.particlesDone,
+    articlesDone: state.articlesDone,
+    attempts: state.attempts,
+  };
+}
+
 const initial = {
   locale: "zh" as Locale,
   theme: "system" as ThemeMode,
   showRomaji: false,
+  courseId: defaultCourseId,
+  books: {} as Record<string, CourseSlice>,
   xp: 0,
   streak: 0,
   lastStudyDate: null as string | null,
@@ -102,6 +132,14 @@ export const useProgress = create<ProgressState>()(
       setLocale: (locale) => set({ locale }),
       setTheme: (theme) => set({ theme }),
       setShowRomaji: (showRomaji) => set({ showRomaji }),
+      setCourse: (id) =>
+        set((state) => {
+          if (id === state.courseId) return state;
+          if (!courseCatalog.some((entry) => entry.id === id)) return state;
+          const books = { ...state.books, [state.courseId]: sliceOf(state) };
+          const next = books[id] ?? emptySlice();
+          return { courseId: id, books, ...next };
+        }),
       gradeWord: (id, grade) =>
         set((state) => {
           const prev = state.words[id] ?? freshStat();
@@ -168,6 +206,8 @@ export const useProgress = create<ProgressState>()(
           locale: state.locale,
           theme: state.theme,
           showRomaji: state.showRomaji,
+          courseId: state.courseId,
+          books: { ...state.books, [state.courseId]: emptySlice() },
         })),
     }),
     {
@@ -178,6 +218,8 @@ export const useProgress = create<ProgressState>()(
         locale: state.locale,
         theme: state.theme,
         showRomaji: state.showRomaji,
+        courseId: state.courseId,
+        books: { ...state.books, [state.courseId]: sliceOf(state) },
         xp: state.xp,
         streak: state.streak,
         lastStudyDate: state.lastStudyDate,

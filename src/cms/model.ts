@@ -117,6 +117,8 @@ export const courseFileSchema = z.object({
   app: z.literal("kotoba-cms"),
   version: z.literal(1),
   exportedAt: z.string().max(40).optional(),
+  id: z.string().min(1).max(40).optional(),
+  title: localized.optional(),
   course: courseSchema,
 });
 
@@ -135,24 +137,32 @@ export function seedFromModules(): Course {
   };
 }
 
-const publishedFiles = import.meta.glob("../../content/course.json", {
+export type CourseEntry = {
+  id: string;
+  title: Localized;
+  course: Course;
+};
+
+const publishedFiles = import.meta.glob("../../contents/*.json", {
   eager: true,
   import: "default",
 }) as Record<string, unknown>;
 
-/** The file committed at content/course.json, or null when the repo has no export yet. */
-export function publishedCourse(): Course | null {
-  const raw = Object.values(publishedFiles)[0];
-  if (!raw) return null;
-  const parsed = courseFileSchema.safeParse(raw);
-  if (!parsed.success) {
-    const detail = parsed.error.issues
-      .slice(0, 5)
-      .map((issue) => `${issue.path.join(".") || "file"}: ${issue.message}`)
-      .join("; ");
-    throw new Error(`content/course.json is not a Kotoba course export. ${detail}`);
-  }
-  const course = parsed.data.course;
+function courseIdFrom(path: string, explicit: string | undefined) {
+  const file = path.split("/").pop() ?? path;
+  const stem = file.replace(/\.json$/i, "");
+  return (explicit || stem).trim().toLowerCase();
+}
+
+function issueText(path: string, error: z.ZodError) {
+  const detail = error.issues
+    .slice(0, 5)
+    .map((issue) => `${issue.path.join(".") || "file"}: ${issue.message}`)
+    .join("; ");
+  return `${path} is not a Kotoba course export. ${detail}`;
+}
+
+function completeCourse(course: z.infer<typeof courseSchema>): Course {
   const seed = seedFromModules();
   return {
     words: course.words,
@@ -164,8 +174,36 @@ export function publishedCourse(): Course | null {
   };
 }
 
+/** Every JSON file in contents/. The file name is the course id unless the file sets one. */
+export function loadCatalog(): CourseEntry[] {
+  const entries = Object.entries(publishedFiles).map(([path, raw]) => {
+    const parsed = courseFileSchema.safeParse(raw);
+    if (!parsed.success) throw new Error(issueText(path, parsed.error));
+    const id = courseIdFrom(path, parsed.data.id);
+    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) {
+      throw new Error(`${path}: course id must be letters, numbers, and hyphens`);
+    }
+    const title = parsed.data.title ?? { ja: id, zh: id };
+    return { id, title, course: completeCourse(parsed.data.course) };
+  });
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (seen.has(entry.id)) throw new Error(`Two course files use the id "${entry.id}"`);
+    seen.add(entry.id);
+  }
+  entries.sort((a, b) => a.id.localeCompare(b.id));
+  if (entries.length > 0) return entries;
+  return [{ id: "n5", title: { ja: "N5", zh: "N5" }, course: seedFromModules() }];
+}
+
+export const courseCatalog = loadCatalog();
+
+export function courseById(id: string): CourseEntry {
+  return courseCatalog.find((entry) => entry.id === id) ?? courseCatalog[0];
+}
+
 export function bundledCourse(): Course {
-  return publishedCourse() ?? seedFromModules();
+  return courseCatalog[0].course;
 }
 
 export const seedCourse = bundledCourse();

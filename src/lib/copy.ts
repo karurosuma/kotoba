@@ -32,6 +32,7 @@ export const copy = {
   ),
   savedLocal: t("この端末に保存", "已儲存在此裝置"),
   today: t("今日", "今日"),
+  courses: t("コース", "課程"),
   dueReview: t("復習", "待複習"),
   noneDue: t("復習はありません。新しい語へ。", "沒有待複習。去學新的。"),
   reviewCta: t("復習する", "開始複習"),

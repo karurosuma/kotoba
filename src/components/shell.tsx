@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Moon, Sun, Monitor, Type } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { courseCatalog } from "@/cms/model";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
 import { useProgress, type ThemeMode } from "@/lib/store";
@@ -28,6 +29,28 @@ function useOnline() {
     };
   }, []);
   return online;
+}
+
+function CourseSelect() {
+  const locale = useProgress((state) => state.locale);
+  const courseId = useProgress((state) => state.courseId);
+  const setCourse = useProgress((state) => state.setCourse);
+  if (courseCatalog.length < 2) return null;
+  const selected = courseCatalog.some((entry) => entry.id === courseId) ? courseId : courseCatalog[0].id;
+  return (
+    <select
+      aria-label={copy.courses[locale]}
+      value={selected}
+      onChange={(event) => setCourse(event.target.value)}
+      className="h-11 max-w-36 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      {courseCatalog.map((entry) => (
+        <option key={entry.id} value={entry.id}>
+          {entry.title[locale]}
+        </option>
+      ))}
+    </select>
+  );
 }
 
 function LocaleSelect() {
@@ -142,6 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <NavLinks />
           <div className="mt-auto flex items-center gap-2 px-1 pt-6">
+            <CourseSelect />
             <LocaleSelect />
             <ThemeButton />
           </div>
@@ -152,6 +176,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {copy.brandMark[locale]}
             </Link>
             <div className="flex items-center gap-2">
+              <CourseSelect />
               <LocaleSelect />
               <ThemeButton />
             </div>

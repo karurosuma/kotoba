@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { courseCatalog } from "@/cms/model";
 import { useCms } from "@/cms/store";
 import { useProgress, type ThemeMode } from "@/lib/store";
 
@@ -20,6 +21,29 @@ export function AppBoot({ children }: { children: ReactNode }) {
     void Promise.resolve(useProgress.persist.rehydrate()).finally(() => {
       const locale = useProgress.getState().locale as string;
       if (locale !== "ja" && locale !== "zh") useProgress.setState({ locale: "zh" });
+      const state = useProgress.getState();
+      const known = courseCatalog.some((entry) => entry.id === state.courseId);
+      if (!state.courseId || !known) {
+        const id = courseCatalog[0].id;
+        const slice = {
+          words: state.words,
+          grammarDone: state.grammarDone,
+          particlesDone: state.particlesDone ?? {},
+          articlesDone: state.articlesDone ?? {},
+          attempts: state.attempts,
+        };
+        const books = { ...(state.books ?? {}), [id]: state.books?.[id] ?? slice };
+        const active = state.courseId && !known ? (books[id] ?? slice) : slice;
+        useProgress.setState({
+          courseId: id,
+          books,
+          words: active.words,
+          grammarDone: active.grammarDone,
+          particlesDone: active.particlesDone ?? {},
+          articlesDone: active.articlesDone ?? {},
+          attempts: active.attempts,
+        });
+      }
       if (!cancelled) setReady(true);
     });
     void Promise.resolve(useCms.persist.rehydrate()).finally(() => {

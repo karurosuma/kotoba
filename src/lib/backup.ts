@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { courseCatalog } from "@/cms/model";
 import { useProgress } from "./store";
 
 const wordStat = z.object({
@@ -20,10 +21,20 @@ const attempt = z.object({
   at: z.number().nonnegative(),
 });
 
+const courseSlice = z.object({
+  words: z.record(z.string().max(40), wordStat),
+  grammarDone: z.record(z.string().max(40), z.boolean()),
+  particlesDone: z.record(z.string().max(40), z.boolean()).optional(),
+  articlesDone: z.record(z.string().max(40), z.boolean()).optional(),
+  attempts: z.array(attempt).max(40),
+});
+
 const progressSchema = z.object({
   locale: z.enum(["ja", "zh", "en"]).transform((value) => (value === "en" ? "zh" : value)),
   theme: z.enum(["light", "dark", "system"]),
   showRomaji: z.boolean(),
+  courseId: z.string().min(1).max(40).optional(),
+  books: z.record(z.string().max(40), courseSlice).optional(),
   xp: z.number().int().nonnegative(),
   streak: z.number().int().nonnegative(),
   lastStudyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
@@ -43,7 +54,7 @@ export const backupSchema = z.object({
 
 export type BackupFile = z.infer<typeof backupSchema>;
 
-const MAX_BYTES = 500_000;
+const MAX_BYTES = 2_000_000;
 
 export function buildBackup(): BackupFile {
   const state = useProgress.getState();
@@ -56,6 +67,8 @@ export function buildBackup(): BackupFile {
       locale: state.locale,
       theme: state.theme,
       showRomaji: state.showRomaji,
+      courseId: state.courseId,
+      books: state.books,
       xp: state.xp,
       streak: state.streak,
       lastStudyDate: state.lastStudyDate,
@@ -95,9 +108,46 @@ export function parseBackup(text: string): { ok: true; data: BackupFile } | { ok
 }
 
 export function applyBackup(data: BackupFile) {
+  const progress = data.progress;
+  const known = progress.courseId && courseCatalog.some((entry) => entry.id === progress.courseId);
+  const courseId = known ? progress.courseId! : useProgress.getState().courseId;
+  const slice = {
+    words: progress.words,
+    grammarDone: progress.grammarDone,
+    particlesDone: progress.particlesDone ?? {},
+    articlesDone: progress.articlesDone ?? {},
+    attempts: progress.attempts,
+  };
+  const saved = Object.fromEntries(
+    Object.entries(progress.books ?? {}).map(([id, book]) => [
+      id,
+      {
+        words: book.words,
+        grammarDone: book.grammarDone,
+        particlesDone: book.particlesDone ?? {},
+        articlesDone: book.articlesDone ?? {},
+        attempts: book.attempts,
+      },
+    ]),
+  );
+  const books = {
+    ...saved,
+    [courseId]: saved[courseId] ?? slice,
+  };
+  const active = books[courseId] ?? slice;
   useProgress.setState({
-    ...data.progress,
-    particlesDone: data.progress.particlesDone ?? {},
-    articlesDone: data.progress.articlesDone ?? {},
+    locale: progress.locale,
+    theme: progress.theme,
+    showRomaji: progress.showRomaji,
+    xp: progress.xp,
+    streak: progress.streak,
+    lastStudyDate: progress.lastStudyDate,
+    courseId,
+    books,
+    words: active.words,
+    grammarDone: active.grammarDone,
+    particlesDone: active.particlesDone ?? {},
+    articlesDone: active.articlesDone ?? {},
+    attempts: active.attempts,
   });
 }

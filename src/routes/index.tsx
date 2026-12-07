@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { courseById } from "@/cms/model";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { percent, summarize } from "@/lib/review";
@@ -17,13 +18,16 @@ function Home() {
   const xp = useProgress((state) => state.xp);
   const streak = useProgress((state) => state.streak);
   const course = useCourse();
+  const courseTitle = courseById(useProgress((state) => state.courseId)).title[locale];
   const grammarPoints = course.grammar;
   const summary = summarize(stats, course.words);
   const nextGrammar = grammarPoints.find((point) => !grammarDone[point.id]);
 
   return (
     <div>
-      <p className="text-xs font-medium tracking-widest text-muted-foreground">{copy.today[locale]}</p>
+      <p className="text-xs font-medium tracking-widest text-muted-foreground">
+        {copy.today[locale]} · {courseTitle}
+      </p>
       <h1 className="mt-2 max-w-xl font-display text-5xl leading-none font-medium tracking-tight">
         {copy.brandMark[locale]}
       </h1>

@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Locale } from "@/lib/content/types";
-import { bundledCourse, seedCourse, type Course } from "./model";
+import { courseById, seedCourse, type Course } from "./model";
+import { useProgress } from "@/lib/store";
 
 type CmsState = {
   locale: Locale;
@@ -33,7 +34,7 @@ export const useCms = create<CmsState>()(
       course: seedCourse,
       setLocale: (locale) => set({ locale }),
       replaceCourse: (course) => set({ course, updatedAt: new Date().toISOString() }),
-      resetCourse: () => set({ course: bundledCourse(), updatedAt: new Date().toISOString() }),
+      resetCourse: () => set({ course: seedCourse, updatedAt: new Date().toISOString() }),
       updateCourse: (recipe) =>
         set((state) => ({
           course: recipe(state.course),
@@ -54,21 +55,6 @@ export const useCms = create<CmsState>()(
 );
 
 export function useCourse() {
-  const hydrated = useCms((state) => state.hydrated);
-  const course = useCms((state) => state.course);
-  const source = hydrated ? course : seedCourse;
-  const seedById = new Map(seedCourse.words.map((word) => [word.id, word]));
-  return {
-    ...source,
-    words: source.words.map((word) => {
-      const seed = seedById.get(word.id);
-      if (!seed?.forms?.length) return word;
-      const seen = new Set((word.forms ?? []).map((form) => form.id));
-      const missing = seed.forms.filter((form) => !seen.has(form.id));
-      if (missing.length === 0) return word;
-      return { ...word, forms: [...(word.forms ?? []), ...missing] };
-    }),
-    particles: source.particles?.length ? source.particles : seedCourse.particles,
-    articles: source.articles?.length ? source.articles : seedCourse.articles,
-  };
+  const courseId = useProgress((state) => state.courseId);
+  return courseById(courseId).course;
 }
