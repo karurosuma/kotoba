@@ -1,0 +1,1 @@
+function e(e,t,n){return{en:e,ja:t,zh:n}}function t(e,t,n,r,i,a){return{id:e,kind:`choice`,prompt:t,stimulus:a,choices:n,answer:r,explain:i}}function n(e,t,n,r,i){return{id:e,kind:`order`,prompt:t,bank:n,answer:r,explain:i}}export{t as n,n as r,e as t};

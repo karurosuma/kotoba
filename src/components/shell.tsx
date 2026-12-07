@@ -1,0 +1,178 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { BookOpen, ClipboardCheck, Home, Languages, Moon, Sun, Monitor } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { copy } from "@/lib/copy";
+import { cn } from "@/lib/cn";
+import { useProgress, type ThemeMode } from "@/lib/store";
+import type { Locale } from "@/lib/content/types";
+
+const links = [
+  { to: "/", label: "navHome", icon: Home },
+  { to: "/words", label: "navWords", icon: BookOpen },
+  { to: "/grammar", label: "navGrammar", icon: Languages },
+  { to: "/assess", label: "navAssess", icon: ClipboardCheck },
+] as const;
+
+function useOnline() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+  return online;
+}
+
+function LocaleSelect() {
+  const locale = useProgress((state) => state.locale);
+  const setLocale = useProgress((state) => state.setLocale);
+  return (
+    <select
+      aria-label={copy.langLabel[locale]}
+      value={locale}
+      onChange={(event) => setLocale(event.target.value as Locale)}
+      className="h-11 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      <option value="en">EN</option>
+      <option value="ja">日本語</option>
+      <option value="zh">繁體</option>
+    </select>
+  );
+}
+
+function ThemeButton() {
+  const locale = useProgress((state) => state.locale);
+  const theme = useProgress((state) => state.theme);
+  const setTheme = useProgress((state) => state.setTheme);
+  const order: ThemeMode[] = ["light", "dark", "system"];
+  const labels = {
+    light: copy.themeLight[locale],
+    dark: copy.themeDark[locale],
+    system: copy.themeSystem[locale],
+  };
+  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  return (
+    <button
+      type="button"
+      aria-label={`${copy.themeLabel[locale]}: ${labels[theme]}`}
+      onClick={() => setTheme(order[(order.indexOf(theme) + 1) % order.length] ?? "system")}
+      className="press inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const locale = useProgress((state) => state.locale);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return (
+    <nav className="flex flex-col gap-1">
+      {links.map((item) => {
+        const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            onClick={onNavigate}
+            className={cn(
+              "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",
+              active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground",
+            )}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+            {copy[item.label][locale]}
+          </Link>
+        );
+      })}
+      <Link
+        to="/progress"
+        onClick={onNavigate}
+        className={cn(
+          "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",
+          pathname.startsWith("/progress")
+            ? "bg-secondary font-medium text-foreground"
+            : "text-muted-foreground",
+        )}
+      >
+        {copy.navProgress[locale]}
+      </Link>
+    </nav>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const locale = useProgress((state) => state.locale);
+  const online = useOnline();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  return (
+    <div className="min-h-dvh bg-background text-foreground">
+      <div className="md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border px-4 py-6 md:flex">
+          <Link to="/" className="mb-8 block px-3">
+            <span className="font-display text-3xl leading-none">{copy.brandMark[locale]}</span>
+            <span className="mt-1 block text-xs tracking-widest text-muted-foreground">
+              {copy.brand[locale]}
+            </span>
+          </Link>
+          <NavLinks />
+          <div className="mt-auto flex items-center gap-2 px-1 pt-6">
+            <LocaleSelect />
+            <ThemeButton />
+          </div>
+        </aside>
+        <div className="min-w-0">
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 md:hidden">
+            <Link to="/" className="font-display text-2xl leading-none">
+              {copy.brandMark[locale]}
+            </Link>
+            <div className="flex items-center gap-2">
+              <LocaleSelect />
+              <ThemeButton />
+            </div>
+          </header>
+          {online ? null : (
+            <p className="border-b border-border bg-secondary px-4 py-3 text-sm text-foreground">
+              {copy.offline[locale]}
+            </p>
+          )}
+          <main key={pathname} className="page-enter mx-auto w-full max-w-5xl px-4 pt-6 pb-nav md:px-8 md:pt-10 md:pb-16">
+            {children}
+          </main>
+        </div>
+      </div>
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background md:hidden">
+        <ul
+          className="grid grid-cols-4"
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        >
+          {links.map((item) => {
+            const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+            const Icon = item.icon;
+            return (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  className={cn(
+                    "flex min-h-14 flex-col items-center justify-center gap-1 text-xs",
+                    active ? "font-medium text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {copy[item.label][locale]}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}

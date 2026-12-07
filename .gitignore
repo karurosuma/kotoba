@@ -1,0 +1,8 @@
+node_modules
+.output
+dist
+.vercel
+screenshots
+.grok
+*.log
+.DS_Store

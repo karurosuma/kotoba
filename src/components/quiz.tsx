@@ -1,0 +1,359 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { copy } from "@/lib/copy";
+import { cn } from "@/lib/cn";
+import type { Locale, Question } from "@/lib/content/types";
+import { useProgress, type Attempt } from "@/lib/store";
+import { Button } from "./ui";
+
+function isRight(question: Question, raw: string | undefined) {
+  if (!raw) return false;
+  if (question.kind === "choice") return raw === question.answer;
+  return raw === question.answer.join("|");
+}
+
+function choiceLabel(question: Question, id: string | undefined, locale: Locale) {
+  if (!id) return copy.blank[locale];
+  if (question.kind !== "choice") return id;
+  return question.choices.find((item) => item.id === id)?.text[locale] ?? id;
+}
+
+function orderLabel(raw: string | undefined, locale: Locale) {
+  if (!raw) return copy.blank[locale];
+  return raw.split("|").join("");
+}
+
+export function QuizRunner({
+  title,
+  kicker,
+  questions,
+  mode,
+  seconds,
+  refId,
+  kind,
+  onDone,
+  back,
+}: {
+  title: string;
+  kicker?: string;
+  questions: Question[];
+  mode: "tutor" | "exam";
+  seconds?: number;
+  refId: string;
+  kind: Attempt["kind"];
+  onDone?: (result: { score: number; total: number }) => void;
+  back: ReactNode;
+}) {
+  const locale = useProgress((state) => state.locale);
+  const recordAttempt = useProgress((state) => state.recordAttempt);
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [built, setBuilt] = useState<string[]>([]);
+  const [checked, setChecked] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [left, setLeft] = useState(seconds ?? 0);
+  const [phase, setPhase] = useState<"play" | "done">("play");
+  const [showReview, setShowReview] = useState(false);
+  const [result, setResult] = useState<Attempt | null>(null);
+  const answersRef = useRef(answers);
+  const pickedRef = useRef(picked);
+  const builtRef = useRef(built);
+  const indexRef = useRef(index);
+  const finished = useRef(false);
+  answersRef.current = answers;
+  pickedRef.current = picked;
+  builtRef.current = built;
+  indexRef.current = index;
+
+  const question = questions[index];
+
+  function currentRaw(q: Question | undefined) {
+    if (!q) return undefined;
+    if (q.kind === "choice") return pickedRef.current ?? undefined;
+    return builtRef.current.length ? builtRef.current.join("|") : undefined;
+  }
+
+  function snapshot() {
+    const map = { ...answersRef.current };
+    const current = questions[indexRef.current];
+    if (current) {
+      const raw = currentRaw(current);
+      if (raw) map[current.id] = raw;
+    }
+    return map;
+  }
+
+  function finish(map: Record<string, string>) {
+    if (finished.current) return;
+    finished.current = true;
+    const score = questions.filter((item) => isRight(item, map[item.id])).length;
+    const attempt: Attempt = {
+      nonce: `${Date.now()}-${refId}-${score}`,
+      kind,
+      refId,
+      title,
+      score,
+      total: questions.length,
+      at: Date.now(),
+    };
+    setAnswers(map);
+    setResult(attempt);
+    setPhase("done");
+    recordAttempt(attempt);
+    onDone?.({ score, total: questions.length });
+  }
+
+  useEffect(() => {
+    if (mode !== "exam" || phase !== "play" || !seconds) return;
+    const timer = window.setInterval(() => {
+      setLeft((value) => (value <= 1 ? 0 : value - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [mode, phase, seconds]);
+
+  useEffect(() => {
+    if (mode === "exam" && phase === "play" && seconds && left === 0) {
+      finish(snapshot());
+    }
+    // finish is stable enough for the zero-tick; refs hold the latest answers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left, mode, phase, seconds]);
+
+  function commitAndGo(nextIndex: number | "end") {
+    const map = snapshot();
+    setAnswers(map);
+    if (nextIndex === "end") {
+      finish(map);
+      return;
+    }
+    setIndex(nextIndex);
+    setPicked(null);
+    setBuilt([]);
+    setChecked(false);
+  }
+
+  function retake() {
+    finished.current = false;
+    setIndex(0);
+    setPicked(null);
+    setBuilt([]);
+    setChecked(false);
+    setAnswers({});
+    setShowReview(false);
+    setResult(null);
+    setLeft(seconds ?? 0);
+    setPhase("play");
+  }
+
+  if (phase === "done" && result) {
+    const ratio = result.total === 0 ? 0 : result.score / result.total;
+    const passed = ratio >= 0.7;
+    return (
+      <section>
+        <p className="text-xs font-medium tracking-widest text-muted-foreground">{copy.result[locale]}</p>
+        <h1 className="mt-1 font-display text-4xl font-medium tracking-tight">{title}</h1>
+        <p className="mt-6 font-display text-6xl tabular-nums">
+          {result.score}
+          <span className="text-2xl text-muted-foreground"> / {result.total}</span>
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {Math.round(ratio * 100)}% · {passed ? copy.passed[locale] : copy.passNote[locale]}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button onClick={() => setShowReview((value) => !value)}>
+            {showReview ? copy.hideReview[locale] : copy.review[locale]}
+          </Button>
+          <Button variant="secondary" onClick={retake}>
+            {copy.retake[locale]}
+          </Button>
+          {back}
+        </div>
+        {showReview ? (
+          <ol className="mt-8 divide-y divide-border border-y border-border">
+            {questions.map((item, itemIndex) => {
+              const raw = answers[item.id];
+              const ok = isRight(item, raw);
+              const yours = item.kind === "choice" ? choiceLabel(item, raw, locale) : orderLabel(raw, locale);
+              const answer =
+                item.kind === "choice" ? choiceLabel(item, item.answer, locale) : item.answer.join("");
+              return (
+                <li key={item.id} className="py-4">
+                  <p className="text-xs text-muted-foreground">
+                    {itemIndex + 1} · {ok ? copy.correct[locale] : copy.incorrect[locale]}
+                  </p>
+                  <p className="mt-1">{item.prompt[locale]}</p>
+                  {item.kind === "choice" && item.stimulus ? (
+                    <p lang="ja" className="mt-2 font-display text-xl">
+                      {item.stimulus}
+                    </p>
+                  ) : null}
+                  <p className="mt-2 text-sm">
+                    <span className="text-muted-foreground">{copy.yourAnswer[locale]} </span>
+                    <span lang="ja">{yours}</span>
+                  </p>
+                  {ok ? null : (
+                    <p className="mt-1 text-sm">
+                      <span className="text-muted-foreground">{copy.answerKey[locale]} </span>
+                      <span lang="ja">{answer}</span>
+                    </p>
+                  )}
+                  <p className="mt-2 text-sm text-muted-foreground">{item.explain[locale]}</p>
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
+      </section>
+    );
+  }
+
+  if (!question) return null;
+
+  const remaining = question.kind === "order" ? question.bank.filter((token) => !built.includes(token)) : [];
+  const rawNow = question.kind === "choice" ? (picked ?? undefined) : built.length ? built.join("|") : undefined;
+  const correctNow = checked && isRight(question, rawNow);
+  const minutes = String(Math.floor(left / 60)).padStart(2, "0");
+  const secs = String(left % 60).padStart(2, "0");
+  const last = index === questions.length - 1;
+
+  return (
+    <section>
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          {kicker ? (
+            <p className="text-xs font-medium tracking-widest text-muted-foreground">{kicker}</p>
+          ) : null}
+          <h1 className="mt-1 font-display text-3xl font-medium tracking-tight">{title}</h1>
+        </div>
+        {mode === "exam" && seconds ? (
+          <p className="text-right">
+            <span className="block text-xs text-muted-foreground">{copy.timeLeft[locale]}</span>
+            <span className="font-display text-2xl tabular-nums">
+              {minutes}:{secs}
+            </span>
+          </p>
+        ) : null}
+      </div>
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {copy.card[locale]} {index + 1} {copy.of[locale]} {questions.length}
+      </p>
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary">
+        <div
+          className="h-full bg-accent"
+          style={{ width: `${(index / questions.length) * 100}%` }}
+        />
+      </div>
+      <p className="mt-8 text-lg">{question.prompt[locale]}</p>
+      {question.kind === "choice" && question.stimulus ? (
+        <p lang="ja" className="mt-3 font-display text-3xl">
+          {question.stimulus}
+        </p>
+      ) : null}
+
+      {question.kind === "choice" ? (
+        <ul className="mt-6 grid gap-2">
+          {question.choices.map((option) => {
+            const selected = picked === option.id;
+            const showOk = checked && option.id === question.answer;
+            const showBad = checked && selected && option.id !== question.answer;
+            return (
+              <li key={option.id}>
+                <button
+                  type="button"
+                  disabled={checked}
+                  onClick={() => setPicked(option.id)}
+                  className={cn(
+                    "press min-h-11 w-full rounded-lg border px-4 py-3 text-left text-base",
+                    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                    showOk && "border-ok bg-ok/10",
+                    showBad && "border-danger bg-danger/10",
+                    !showOk && !showBad && selected && "border-accent bg-secondary",
+                    !showOk && !showBad && !selected && "border-border bg-card",
+                  )}
+                >
+                  <span lang={option.text[locale] === option.text.ja ? "ja" : undefined}>{option.text[locale]}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="mt-6">
+          <p className="text-xs text-muted-foreground">{copy.yourSentence[locale]}</p>
+          <div className="mt-2 flex min-h-16 flex-wrap gap-2 rounded-xl border border-border bg-card p-3">
+            {built.length === 0 ? (
+              <span className="text-sm text-muted-foreground">{copy.tapBuild[locale]}</span>
+            ) : (
+              built.map((token, tokenIndex) => (
+                <button
+                  key={`${token}-${tokenIndex}`}
+                  type="button"
+                  disabled={checked}
+                  lang="ja"
+                  onClick={() => setBuilt((rows) => rows.filter((_, i) => i !== tokenIndex))}
+                  className="press min-h-11 rounded-full border border-border bg-background px-3 text-base"
+                >
+                  {token}
+                </button>
+              ))
+            )}
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">{copy.tapBuild[locale]}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {remaining.map((token) => (
+              <button
+                key={token}
+                type="button"
+                disabled={checked}
+                lang="ja"
+                onClick={() => setBuilt((rows) => [...rows, token])}
+                className="press min-h-11 rounded-full border border-border bg-secondary px-3 text-base"
+              >
+                {token}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {checked ? (
+        <p
+          className={cn("mt-4 text-sm", correctNow ? "text-ok" : "text-danger")}
+          aria-live="polite"
+        >
+          {correctNow ? copy.correct[locale] : copy.incorrect[locale]}
+          {" · "}
+          {question.explain[locale]}
+        </p>
+      ) : null}
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        {mode === "tutor" && !checked ? (
+          <Button
+            disabled={question.kind === "choice" ? !picked : built.length !== question.answer.length}
+            onClick={() => setChecked(true)}
+          >
+            {copy.check[locale]}
+          </Button>
+        ) : null}
+        {mode === "tutor" && checked ? (
+          <Button onClick={() => commitAndGo(last ? "end" : index + 1)}>
+            {last ? copy.finish[locale] : copy.next[locale]}
+          </Button>
+        ) : null}
+        {mode === "exam" ? (
+          <Button
+            disabled={question.kind === "choice" ? !picked : built.length !== question.answer.length}
+            onClick={() => commitAndGo(last ? "end" : index + 1)}
+          >
+            {last ? copy.submit[locale] : copy.next[locale]}
+          </Button>
+        ) : null}
+        {question.kind === "order" && !checked ? (
+          <Button variant="ghost" onClick={() => setBuilt([])}>
+            {copy.clear[locale]}
+          </Button>
+        ) : null}
+      </div>
+    </section>
+  );
+}

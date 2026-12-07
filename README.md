@@ -1,26 +1,22 @@
-# JLPT 自習アプリ N5〜N1
+# Kotoba
 
-静的・オフライン対応のJLPT自習Webアプリケーション。
+Japanese study for N5: words, grammar, sentence building, and short tests. Scores stay in the browser. Save a progress file and load it again on this device or another one.
 
-**iOS 26 Liquid Glass スタイルにリデザイン済み** (2026-11-16)
+## GitHub Pages
 
-## GitHub Pagesでの公開方法
+The live site is the `docs/` folder:
 
-1. このZIPを展開する
-2. 中身（index.html, app.js, style.css, data/, .nojekyll, README.md, アイコン類）をすべて  
-   `https://github.com/karurosuma/jlpt` の **main** ブランチにアップロード
-3. リポジトリの **Settings → Pages** を開く
-4. Source を **Deploy from a branch** → **main** / **/ (root)** に設定して Save
-5. 数分後に以下でアクセスできます：
+**https://karurosuma.github.io/japanese/**
 
-**https://karurosuma.github.io/jlpt/**
+Repository settings: Pages → Deploy from a branch → `main` → `/docs`.
 
-## 含まれるもの
-- `index.html` … アプリ本体（Liquid Glass UI）
-- `app.js` … ロジック（動的タブバー対応）
-- `style.css` … iOS 26 スタイル
-- `data/data.db` … 学習データ
-- `.nojekyll` … GitHub Pages用
-- アイコン類
+Rebuild after changing the course:
 
-キャッシュバスティング: style.css / app.js に `?v=20261116ios26` を使用。
+```bash
+npm install
+npm run build:pages
+```
+
+That writes a static site into `docs/` (including `404.html` so deep links keep working). Commit `docs/` and push `main`.
+
+The app is served from `/japanese/`, which matches this repository name.
