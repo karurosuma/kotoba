@@ -4,11 +4,11 @@ import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 /**
- * Static build for GitHub Pages at https://karurosuma.github.io/japanese/
+ * Static build for GitHub Pages at https://karurosuma.github.io/kotoba/
  * The preview and Vercel build keep using vite.config.ts (base "/").
  */
 export default defineConfig({
-  base: "/japanese/",
+  base: "/kotoba/",
   resolve: { tsconfigPaths: true },
   build: {
     outDir: "docs",

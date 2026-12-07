@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { sentenceDrills } from "@/lib/content/sentences";
 import { useProgress } from "@/lib/store";
 import { QuizRunner } from "@/components/quiz";
 import { quietLinkClass } from "@/components/ui";
@@ -15,7 +15,7 @@ function SentencesPage() {
     <QuizRunner
       title={copy.sentenceLab[locale]}
       kicker={copy.navGrammar[locale]}
-      questions={sentenceDrills}
+      questions={useCourse().sentences}
       mode="tutor"
       refId="sentences"
       kind="sentences"

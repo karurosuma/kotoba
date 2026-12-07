@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { wordById } from "@/lib/content/words";
 import type { WordForm } from "@/lib/content/types";
 import { masteryLevel, useProgress, type Grade } from "@/lib/store";
 import { Mastery, quietLinkClass } from "@/components/ui";
@@ -15,6 +15,14 @@ const formLabel: Record<WordForm["id"], keyof typeof copy> = {
   te: "formTe",
   nai: "formNai",
   ta: "formTa",
+  ba: "formBa",
+  volitional: "formVolitional",
+  potential: "formPotential",
+  imperative: "formImperative",
+  passive: "formPassive",
+  causative: "formCausative",
+  prohibitive: "formProhibitive",
+  passiveCausative: "formPassiveCausative",
   plain: "formPlain",
   negative: "formNegative",
   past: "formPast",
@@ -32,7 +40,7 @@ function speak(text: string) {
 
 function WordPage() {
   const { wordId } = Route.useParams();
-  const word = wordById(wordId);
+  const word = useCourse().words.find((item) => item.id === wordId);
   const locale = useProgress((state) => state.locale);
   const showRomaji = useProgress((state) => state.showRomaji);
   const stat = useProgress((state) => state.words[wordId]);

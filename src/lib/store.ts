@@ -16,7 +16,7 @@ export type WordStat = {
 
 export type Attempt = {
   nonce: string;
-  kind: "assignment" | "exam" | "grammar" | "sentences";
+  kind: "assignment" | "exam" | "grammar" | "sentences" | "particles" | "reading";
   refId: string;
   title: string;
   score: number;
@@ -33,6 +33,8 @@ type ProgressState = {
   lastStudyDate: string | null;
   words: Record<string, WordStat>;
   grammarDone: Record<string, boolean>;
+  particlesDone: Record<string, boolean>;
+  articlesDone: Record<string, boolean>;
   attempts: Attempt[];
   setLocale: (locale: Locale) => void;
   setTheme: (theme: ThemeMode) => void;
@@ -40,6 +42,8 @@ type ProgressState = {
   gradeWord: (id: string, grade: Grade) => void;
   recordAttempt: (attempt: Attempt) => void;
   markGrammar: (id: string) => void;
+  markParticle: (id: string) => void;
+  markArticle: (id: string) => void;
   reset: () => void;
 };
 
@@ -78,7 +82,7 @@ function freshStat(): WordStat {
 }
 
 const initial = {
-  locale: "en" as Locale,
+  locale: "zh" as Locale,
   theme: "system" as ThemeMode,
   showRomaji: false,
   xp: 0,
@@ -86,6 +90,8 @@ const initial = {
   lastStudyDate: null as string | null,
   words: {} as Record<string, WordStat>,
   grammarDone: {} as Record<string, boolean>,
+  particlesDone: {} as Record<string, boolean>,
+  articlesDone: {} as Record<string, boolean>,
   attempts: [] as Attempt[],
 };
 
@@ -148,6 +154,14 @@ export const useProgress = create<ProgressState>()(
         set((state) => ({
           grammarDone: { ...state.grammarDone, [id]: true },
         })),
+      markParticle: (id) =>
+        set((state) => ({
+          particlesDone: { ...state.particlesDone, [id]: true },
+        })),
+      markArticle: (id) =>
+        set((state) => ({
+          articlesDone: { ...state.articlesDone, [id]: true },
+        })),
       reset: () =>
         set((state) => ({
           ...initial,
@@ -169,6 +183,8 @@ export const useProgress = create<ProgressState>()(
         lastStudyDate: state.lastStudyDate,
         words: state.words,
         grammarDone: state.grammarDone,
+        particlesDone: state.particlesDone,
+        articlesDone: state.articlesDone,
         attempts: state.attempts,
       }),
     },

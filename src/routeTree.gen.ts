@@ -11,10 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as AssessIndexRouteImport } from './routes/assess/index'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarPointIdRouteImport } from './routes/grammar/$pointId'
 import { Route as GrammarSentencesRouteImport } from './routes/grammar/sentences'
+import { Route as ParticlesIndexRouteImport } from './routes/particles/index'
+import { Route as ParticlesParticleIdRouteImport } from './routes/particles/$particleId'
+import { Route as ReadingIndexRouteImport } from './routes/reading/index'
+import { Route as ReadingArticleIdRouteImport } from './routes/reading/$articleId'
 import { Route as WordsIndexRouteImport } from './routes/words/index'
 import { Route as WordsWordIdRouteImport } from './routes/words/$wordId'
 import { Route as WordsDrillRouteImport } from './routes/words/drill'
@@ -29,6 +34,11 @@ const IndexRoute = IndexRouteImport.update({
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssessIndexRoute = AssessIndexRouteImport.update({
@@ -49,6 +59,26 @@ const GrammarPointIdRoute = GrammarPointIdRouteImport.update({
 const GrammarSentencesRoute = GrammarSentencesRouteImport.update({
   id: '/grammar/sentences',
   path: '/grammar/sentences',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParticlesIndexRoute = ParticlesIndexRouteImport.update({
+  id: '/particles/',
+  path: '/particles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParticlesParticleIdRoute = ParticlesParticleIdRouteImport.update({
+  id: '/particles/$particleId',
+  path: '/particles/$particleId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReadingIndexRoute = ReadingIndexRouteImport.update({
+  id: '/reading/',
+  path: '/reading/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReadingArticleIdRoute = ReadingArticleIdRouteImport.update({
+  id: '/reading/$articleId',
+  path: '/reading/$articleId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WordsIndexRoute = WordsIndexRouteImport.update({
@@ -80,12 +110,17 @@ const AssessEExamIdRoute = AssessEExamIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/progress': typeof ProgressRoute
+  '/studio': typeof StudioRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
+  '/particles/$particleId': typeof ParticlesParticleIdRoute
+  '/reading/$articleId': typeof ReadingArticleIdRoute
   '/words/$wordId': typeof WordsWordIdRoute
   '/words/drill': typeof WordsDrillRoute
   '/assess/': typeof AssessIndexRoute
   '/grammar/': typeof GrammarIndexRoute
+  '/particles/': typeof ParticlesIndexRoute
+  '/reading/': typeof ReadingIndexRoute
   '/words/': typeof WordsIndexRoute
   '/assess/a/$assignmentId': typeof AssessAAssignmentIdRoute
   '/assess/e/$examId': typeof AssessEExamIdRoute
@@ -93,12 +128,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/progress': typeof ProgressRoute
+  '/studio': typeof StudioRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
+  '/particles/$particleId': typeof ParticlesParticleIdRoute
+  '/reading/$articleId': typeof ReadingArticleIdRoute
   '/words/$wordId': typeof WordsWordIdRoute
   '/words/drill': typeof WordsDrillRoute
   '/assess': typeof AssessIndexRoute
   '/grammar': typeof GrammarIndexRoute
+  '/particles': typeof ParticlesIndexRoute
+  '/reading': typeof ReadingIndexRoute
   '/words': typeof WordsIndexRoute
   '/assess/a/$assignmentId': typeof AssessAAssignmentIdRoute
   '/assess/e/$examId': typeof AssessEExamIdRoute
@@ -107,12 +147,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/progress': typeof ProgressRoute
+  '/studio': typeof StudioRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
+  '/particles/$particleId': typeof ParticlesParticleIdRoute
+  '/reading/$articleId': typeof ReadingArticleIdRoute
   '/words/$wordId': typeof WordsWordIdRoute
   '/words/drill': typeof WordsDrillRoute
   '/assess/': typeof AssessIndexRoute
   '/grammar/': typeof GrammarIndexRoute
+  '/particles/': typeof ParticlesIndexRoute
+  '/reading/': typeof ReadingIndexRoute
   '/words/': typeof WordsIndexRoute
   '/assess/a/$assignmentId': typeof AssessAAssignmentIdRoute
   '/assess/e/$examId': typeof AssessEExamIdRoute
@@ -122,12 +167,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/progress'
+    | '/studio'
     | '/grammar/$pointId'
     | '/grammar/sentences'
+    | '/particles/$particleId'
+    | '/reading/$articleId'
     | '/words/$wordId'
     | '/words/drill'
     | '/assess/'
     | '/grammar/'
+    | '/particles/'
+    | '/reading/'
     | '/words/'
     | '/assess/a/$assignmentId'
     | '/assess/e/$examId'
@@ -135,12 +185,17 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/progress'
+    | '/studio'
     | '/grammar/$pointId'
     | '/grammar/sentences'
+    | '/particles/$particleId'
+    | '/reading/$articleId'
     | '/words/$wordId'
     | '/words/drill'
     | '/assess'
     | '/grammar'
+    | '/particles'
+    | '/reading'
     | '/words'
     | '/assess/a/$assignmentId'
     | '/assess/e/$examId'
@@ -148,12 +203,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/progress'
+    | '/studio'
     | '/grammar/$pointId'
     | '/grammar/sentences'
+    | '/particles/$particleId'
+    | '/reading/$articleId'
     | '/words/$wordId'
     | '/words/drill'
     | '/assess/'
     | '/grammar/'
+    | '/particles/'
+    | '/reading/'
     | '/words/'
     | '/assess/a/$assignmentId'
     | '/assess/e/$examId'
@@ -162,12 +222,17 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProgressRoute: typeof ProgressRoute
+  StudioRoute: typeof StudioRoute
   GrammarPointIdRoute: typeof GrammarPointIdRoute
   GrammarSentencesRoute: typeof GrammarSentencesRoute
+  ParticlesParticleIdRoute: typeof ParticlesParticleIdRoute
+  ReadingArticleIdRoute: typeof ReadingArticleIdRoute
   WordsWordIdRoute: typeof WordsWordIdRoute
   WordsDrillRoute: typeof WordsDrillRoute
   AssessIndexRoute: typeof AssessIndexRoute
   GrammarIndexRoute: typeof GrammarIndexRoute
+  ParticlesIndexRoute: typeof ParticlesIndexRoute
+  ReadingIndexRoute: typeof ReadingIndexRoute
   WordsIndexRoute: typeof WordsIndexRoute
   AssessAAssignmentIdRoute: typeof AssessAAssignmentIdRoute
   AssessEExamIdRoute: typeof AssessEExamIdRoute
@@ -187,6 +252,13 @@ declare module '@tanstack/react-router' {
       path: '/progress'
       fullPath: '/progress'
       preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assess/': {
@@ -215,6 +287,34 @@ declare module '@tanstack/react-router' {
       path: '/grammar/sentences'
       fullPath: '/grammar/sentences'
       preLoaderRoute: typeof GrammarSentencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/particles/': {
+      id: '/particles/'
+      path: '/particles'
+      fullPath: '/particles/'
+      preLoaderRoute: typeof ParticlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/particles/$particleId': {
+      id: '/particles/$particleId'
+      path: '/particles/$particleId'
+      fullPath: '/particles/$particleId'
+      preLoaderRoute: typeof ParticlesParticleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reading/': {
+      id: '/reading/'
+      path: '/reading'
+      fullPath: '/reading/'
+      preLoaderRoute: typeof ReadingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reading/$articleId': {
+      id: '/reading/$articleId'
+      path: '/reading/$articleId'
+      fullPath: '/reading/$articleId'
+      preLoaderRoute: typeof ReadingArticleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/words/': {
@@ -258,12 +358,17 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProgressRoute: ProgressRoute,
+  StudioRoute: StudioRoute,
   GrammarPointIdRoute: GrammarPointIdRoute,
   GrammarSentencesRoute: GrammarSentencesRoute,
+  ParticlesParticleIdRoute: ParticlesParticleIdRoute,
+  ReadingArticleIdRoute: ReadingArticleIdRoute,
   WordsWordIdRoute: WordsWordIdRoute,
   WordsDrillRoute: WordsDrillRoute,
   AssessIndexRoute: AssessIndexRoute,
   GrammarIndexRoute: GrammarIndexRoute,
+  ParticlesIndexRoute: ParticlesIndexRoute,
+  ReadingIndexRoute: ReadingIndexRoute,
   WordsIndexRoute: WordsIndexRoute,
   AssessAAssignmentIdRoute: AssessAAssignmentIdRoute,
   AssessEExamIdRoute: AssessEExamIdRoute,

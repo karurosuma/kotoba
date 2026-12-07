@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { assessmentById, assignments, exams } from "@/lib/content/assessments";
-import { grammarById } from "@/lib/content/grammar";
+import type { Course } from "@/cms/model";
 import type { Locale } from "@/lib/content/types";
 import { percent } from "@/lib/review";
 import { bestRatio, useProgress, type Attempt } from "@/lib/store";
@@ -11,10 +11,10 @@ export const Route = createFileRoute("/assess/")({
   component: AssessPage,
 });
 
-function titleFor(attempt: Attempt, locale: Locale) {
+function titleFor(attempt: Attempt, locale: Locale, course: Course) {
   return (
-    assessmentById(attempt.refId)?.title[locale] ??
-    grammarById(attempt.refId)?.title[locale] ??
+    course.assessments.find((item) => item.id === attempt.refId)?.title[locale] ??
+    course.grammar.find((item) => item.id === attempt.refId)?.title[locale] ??
     (attempt.refId === "sentences" ? copy.sentenceLab[locale] : attempt.title)
   );
 }
@@ -22,6 +22,9 @@ function titleFor(attempt: Attempt, locale: Locale) {
 function AssessPage() {
   const locale = useProgress((state) => state.locale);
   const attempts = useProgress((state) => state.attempts);
+  const course = useCourse();
+  const assignments = course.assessments.filter((item) => item.kind === "assignment");
+  const exams = course.assessments.filter((item) => item.kind === "exam");
 
   return (
     <div>
@@ -81,7 +84,7 @@ function AssessPage() {
         <ul className="mt-3 divide-y divide-border border-t border-border">
           {attempts.slice(0, 6).map((attempt) => (
             <li key={attempt.nonce} className="flex items-center justify-between gap-3 py-3 text-sm">
-              <span>{titleFor(attempt, locale)}</span>
+              <span>{titleFor(attempt, locale, course)}</span>
               <span className="tabular-nums text-muted-foreground">
                 {attempt.score}/{attempt.total}
               </span>

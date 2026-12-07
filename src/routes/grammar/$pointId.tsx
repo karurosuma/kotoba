@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { grammarById } from "@/lib/content/grammar";
 import { useProgress } from "@/lib/store";
 import { QuizRunner } from "@/components/quiz";
 import { quietLinkClass } from "@/components/ui";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/grammar/$pointId")({
 
 function LessonPage() {
   const { pointId } = Route.useParams();
-  const point = grammarById(pointId);
+  const point = useCourse().grammar.find((item) => item.id === pointId);
   const locale = useProgress((state) => state.locale);
   const markGrammar = useProgress((state) => state.markGrammar);
 

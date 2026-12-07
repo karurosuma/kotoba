@@ -1,8 +1,8 @@
-import type { Pos } from "./content/types";
-import { words } from "./content/words";
+import type { Pos, Word } from "./content/types";
+import { words as bundledWords } from "./content/words";
 import { isDue, masteryLevel, type WordStat } from "./store";
 
-export function summarize(stats: Record<string, WordStat>) {
+export function summarize(stats: Record<string, WordStat>, words: Word[] = bundledWords) {
   let correct = 0;
   let incorrect = 0;
   let seen = 0;
@@ -33,7 +33,7 @@ export function summarize(stats: Record<string, WordStat>) {
   };
 }
 
-export function buildQueue(pos: Pos | "all", stats: Record<string, WordStat>) {
+export function buildQueue(pos: Pos | "all", stats: Record<string, WordStat>, words: Word[] = bundledWords) {
   const pool = words.filter((word) => pos === "all" || word.pos === pos);
   const now = Date.now();
   const due = pool.filter((word) => isDue(stats[word.id], now));
@@ -42,7 +42,7 @@ export function buildQueue(pos: Pos | "all", stats: Record<string, WordStat>) {
   return [...due, ...fresh, ...rest].slice(0, 12);
 }
 
-export function weakWords(stats: Record<string, WordStat>) {
+export function weakWords(stats: Record<string, WordStat>, words: Word[] = bundledWords) {
   return words
     .filter((word) => {
       const stat = stats[word.id];

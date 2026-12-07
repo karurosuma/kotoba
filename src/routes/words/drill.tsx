@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import type { Pos } from "@/lib/content/types";
-import { wordById } from "@/lib/content/words";
 import { buildQueue } from "@/lib/review";
 import { useProgress, type Grade } from "@/lib/store";
 import { Button, quietLinkClass } from "@/components/ui";
@@ -30,18 +30,20 @@ function DrillPage() {
   const [missed, setMissed] = useState(0);
   const [done, setDone] = useState(false);
 
+  const words = useCourse().words;
+
   useEffect(() => {
     const stats = useProgress.getState().words;
-    setQueue(buildQueue(pos, stats).map((word) => word.id));
+    setQueue(buildQueue(pos, stats, words).map((word) => word.id));
     setIndex(0);
     setShow(false);
     setKnown(0);
     setMissed(0);
     setDone(false);
-  }, [pos]);
+  }, [pos, words]);
 
   if (!queue) return null;
-  const word = wordById(queue[index] ?? "");
+  const word = words.find((item) => item.id === (queue[index] ?? ""));
 
   if (queue.length === 0 || done || !word) {
     return (
@@ -60,7 +62,7 @@ function DrillPage() {
           <Button
             onClick={() => {
               const stats = useProgress.getState().words;
-              setQueue(buildQueue(pos, stats).map((item) => item.id));
+              setQueue(buildQueue(pos, stats, words).map((item) => item.id));
               setIndex(0);
               setShow(false);
               setKnown(0);

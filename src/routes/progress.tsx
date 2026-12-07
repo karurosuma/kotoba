@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { assessmentById } from "@/lib/content/assessments";
-import { grammarById } from "@/lib/content/grammar";
+import type { Course } from "@/cms/model";
 import { percent, summarize, weakWords } from "@/lib/review";
 import { applyBackup, downloadBackup, parseBackup, type BackupFile } from "@/lib/backup";
 import { useProgress, type Attempt } from "@/lib/store";
@@ -13,10 +13,10 @@ export const Route = createFileRoute("/progress")({
   component: ProgressPage,
 });
 
-function titleFor(attempt: Attempt, locale: Locale) {
+function titleFor(attempt: Attempt, locale: Locale, course: Course) {
   return (
-    assessmentById(attempt.refId)?.title[locale] ??
-    grammarById(attempt.refId)?.title[locale] ??
+    course.assessments.find((item) => item.id === attempt.refId)?.title[locale] ??
+    course.grammar.find((item) => item.id === attempt.refId)?.title[locale] ??
     (attempt.refId === "sentences" ? copy.sentenceLab[locale] : attempt.title)
   );
 }
@@ -28,8 +28,9 @@ function ProgressPage() {
   const xp = useProgress((state) => state.xp);
   const streak = useProgress((state) => state.streak);
   const reset = useProgress((state) => state.reset);
-  const summary = summarize(stats);
-  const weak = weakWords(stats);
+  const course = useCourse();
+  const summary = summarize(stats, course.words);
+  const weak = weakWords(stats, course.words);
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -73,7 +74,7 @@ function ProgressPage() {
         <ul className="mt-3 divide-y divide-border border-t border-border">
           {attempts.map((attempt) => (
             <li key={attempt.nonce} className="flex items-center justify-between gap-3 py-3 text-sm">
-              <span>{titleFor(attempt, locale)}</span>
+              <span>{titleFor(attempt, locale, course)}</span>
               <span className="tabular-nums text-muted-foreground">
                 {attempt.score}/{attempt.total}
               </span>

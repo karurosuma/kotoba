@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { grammarPoints } from "@/lib/content/grammar";
 import { percent, summarize } from "@/lib/review";
 import { useProgress } from "@/lib/store";
 
@@ -12,9 +12,13 @@ function Home() {
   const locale = useProgress((state) => state.locale);
   const stats = useProgress((state) => state.words);
   const grammarDone = useProgress((state) => state.grammarDone);
+  const particlesDone = useProgress((state) => state.particlesDone);
+  const articlesDone = useProgress((state) => state.articlesDone);
   const xp = useProgress((state) => state.xp);
   const streak = useProgress((state) => state.streak);
-  const summary = summarize(stats);
+  const course = useCourse();
+  const grammarPoints = course.grammar;
+  const summary = summarize(stats, course.words);
   const nextGrammar = grammarPoints.find((point) => !grammarDone[point.id]);
 
   return (
@@ -69,9 +73,14 @@ function Home() {
           {summary.fresh} {copy.newWords[locale]} · {xp} {copy.xp[locale]}
         </p>
       </div>
-      <Link to="/progress" className="mt-4 inline-flex min-h-11 items-center text-sm text-muted-foreground">
-        {copy.navProgress[locale]}
-      </Link>
+      <div className="mt-4 flex flex-wrap gap-4">
+        <Link to="/studio" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">
+          {copy.navStudio[locale]}
+        </Link>
+        <Link to="/progress" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">
+          {copy.navProgress[locale]}
+        </Link>
+      </div>
 
       <h2 className="mt-12 text-xs font-medium tracking-widest text-muted-foreground">{copy.modules[locale]}</h2>
       <ol className="mt-3 divide-y divide-border border-y border-border">
@@ -91,6 +100,20 @@ function Home() {
         />
         <Module
           index="03"
+          href="/particles"
+          title={copy.modParticlesTitle[locale]}
+          body={copy.modParticlesBody[locale]}
+          meta={`${course.particles.filter((item) => particlesDone[item.id]).length} / ${course.particles.length}`}
+        />
+        <Module
+          index="04"
+          href="/reading"
+          title={copy.modReadingTitle[locale]}
+          body={copy.modReadingBody[locale]}
+          meta={`${course.articles.filter((item) => articlesDone[item.id]).length} / ${course.articles.length}`}
+        />
+        <Module
+          index="05"
           href="/assess"
           title={copy.modAssessTitle[locale]}
           body={copy.modAssessBody[locale]}
@@ -109,7 +132,7 @@ function Module({
   meta,
 }: {
   index: string;
-  href: "/words" | "/grammar" | "/assess";
+  href: "/words" | "/grammar" | "/particles" | "/reading" | "/assess";
   title: string;
   body: string;
   meta?: string;

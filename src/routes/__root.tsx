@@ -18,7 +18,7 @@ export const Route = createRootRoute({
       { title: "Kotoba" },
       {
         name: "description",
-        content: "Learn Japanese words, grammar, and sentences, then sit short assignments and a timed exam.",
+        content: "言葉、助詞、文法、読解。課題と試験。",
       },
       { name: "theme-color", content: "#1b1916" },
     ],
@@ -38,7 +38,7 @@ export const Route = createRootRoute({
 
 function Root() {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-Hant" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

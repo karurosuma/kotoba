@@ -1,7 +1,7 @@
 import { L, type Example, type Word } from "./types";
 
-function ex(jp: string, kana: string, en: string, ja: string, zh: string): Example {
-  return { jp, kana, gloss: L(en, ja, zh) };
+function ex(jp: string, kana: string, ja: string, zh: string): Example {
+  return { jp, kana, gloss: L(ja, zh) };
 }
 
 export const words: Word[] = [
@@ -11,10 +11,10 @@ export const words: Word[] = [
     kanji: "水",
     kana: "みず",
     romaji: "mizu",
-    meaning: L("water", "水", "水"),
+    meaning: L("水", "水"),
     examples: [
-      ex("水を飲みます。", "みずをのみます。", "I drink water.", "水を飲みます。", "我喝水。"),
-      ex("朝に水を飲みます。", "あさにみずをのみます。", "I drink water in the morning.", "朝に水を飲みます。", "我早上喝水。"),
+      ex("水を飲みます。", "みずをのみます。", "水を飲みます。", "我喝水。"),
+      ex("朝に水を飲みます。", "あさにみずをのみます。", "朝に水を飲みます。", "我早上喝水。"),
     ],
   },
   {
@@ -23,10 +23,10 @@ export const words: Word[] = [
     kanji: "本",
     kana: "ほん",
     romaji: "hon",
-    meaning: L("book", "本", "書"),
+    meaning: L("本", "書"),
     examples: [
-      ex("これは本です。", "これはほんです。", "This is a book.", "これは本です。", "這是書。"),
-      ex("新しい本を買います。", "あたらしいほんをかいます。", "I will buy a new book.", "新しい本を買います。", "我要買一本新書。"),
+      ex("これは本です。", "これはほんです。", "これは本です。", "這是書。"),
+      ex("新しい本を買います。", "あたらしいほんをかいます。", "新しい本を買います。", "我要買一本新書。"),
     ],
   },
   {
@@ -35,10 +35,10 @@ export const words: Word[] = [
     kanji: "学校",
     kana: "がっこう",
     romaji: "gakkou",
-    meaning: L("school", "学校", "學校"),
+    meaning: L("学校", "學校"),
     examples: [
-      ex("学校に行きます。", "がっこうにいきます。", "I go to school.", "学校に行きます。", "我去學校。"),
-      ex("学校で勉強します。", "がっこうでべんきょうします。", "I study at school.", "学校で勉強します。", "我在學校學習。"),
+      ex("学校に行きます。", "がっこうにいきます。", "学校に行きます。", "我去學校。"),
+      ex("学校で勉強します。", "がっこうでべんきょうします。", "学校で勉強します。", "我在學校學習。"),
     ],
   },
   {
@@ -47,10 +47,10 @@ export const words: Word[] = [
     kanji: "友達",
     kana: "ともだち",
     romaji: "tomodachi",
-    meaning: L("friend", "友達", "朋友"),
+    meaning: L("友達", "朋友"),
     examples: [
-      ex("友達を待ちます。", "ともだちをまちます。", "I wait for a friend.", "友達を待ちます。", "我等朋友。"),
-      ex("友達は学生です。", "ともだちはがくせいです。", "My friend is a student.", "友達は学生です。", "朋友是學生。"),
+      ex("友達を待ちます。", "ともだちをまちます。", "友達を待ちます。", "我等朋友。"),
+      ex("友達は学生です。", "ともだちはがくせいです。", "友達は学生です。", "朋友是學生。"),
     ],
   },
   {
@@ -59,10 +59,10 @@ export const words: Word[] = [
     kanji: "電車",
     kana: "でんしゃ",
     romaji: "densha",
-    meaning: L("train", "電車", "電車"),
+    meaning: L("電車", "電車"),
     examples: [
-      ex("電車で学校に行きます。", "でんしゃでがっこうにいきます。", "I go to school by train.", "電車で学校に行きます。", "我坐電車去學校。"),
-      ex("駅で電車を待ちます。", "えきででんしゃをまちます。", "I wait for the train at the station.", "駅で電車を待ちます。", "我在車站等電車。"),
+      ex("電車で学校に行きます。", "でんしゃでがっこうにいきます。", "電車で学校に行きます。", "我坐電車去學校。"),
+      ex("駅で電車を待ちます。", "えきででんしゃをまちます。", "駅で電車を待ちます。", "我在車站等電車。"),
     ],
   },
   {
@@ -71,15 +71,14 @@ export const words: Word[] = [
     kanji: "猫",
     kana: "ねこ",
     romaji: "neko",
-    meaning: L("cat", "猫", "貓"),
+    meaning: L("猫", "貓"),
     note: L(
-      "好き takes が, not を: 猫が好きです。",
       "「好き」は「を」ではなく「が」をとります。猫が好きです。",
       "「好き」搭配「が」，不用「を」：猫が好きです。",
     ),
     examples: [
-      ex("猫が好きです。", "ねこがすきです。", "I like cats.", "猫が好きです。", "我喜歡貓。"),
-      ex("猫は静かです。", "ねこはしずかです。", "The cat is quiet.", "猫は静かです。", "貓很安靜。"),
+      ex("猫が好きです。", "ねこがすきです。", "猫が好きです。", "我喜歡貓。"),
+      ex("猫は静かです。", "ねこはしずかです。", "猫は静かです。", "貓很安靜。"),
     ],
   },
   {
@@ -88,10 +87,10 @@ export const words: Word[] = [
     kanji: "駅",
     kana: "えき",
     romaji: "eki",
-    meaning: L("station", "駅", "車站"),
+    meaning: L("駅", "車站"),
     examples: [
-      ex("駅に行きます。", "えきにいきます。", "I go to the station.", "駅に行きます。", "我去車站。"),
-      ex("駅で友達を待ちます。", "えきでともだちをまちます。", "I wait for a friend at the station.", "駅で友達を待ちます。", "我在車站等朋友。"),
+      ex("駅に行きます。", "えきにいきます。", "駅に行きます。", "我去車站。"),
+      ex("駅で友達を待ちます。", "えきでともだちをまちます。", "駅で友達を待ちます。", "我在車站等朋友。"),
     ],
   },
   {
@@ -100,10 +99,10 @@ export const words: Word[] = [
     kanji: "朝",
     kana: "あさ",
     romaji: "asa",
-    meaning: L("morning", "朝", "早晨"),
+    meaning: L("朝", "早晨"),
     examples: [
-      ex("朝は忙しいです。", "あさはいそがしいです。", "Mornings are busy.", "朝は忙しいです。", "早上很忙。"),
-      ex("朝に電車で行きます。", "あさにでんしゃでいきます。", "I go by train in the morning.", "朝に電車で行きます。", "早上坐電車去。"),
+      ex("朝は忙しいです。", "あさはいそがしいです。", "朝は忙しいです。", "早上很忙。"),
+      ex("朝に電車で行きます。", "あさにでんしゃでいきます。", "朝に電車で行きます。", "早上坐電車去。"),
     ],
   },
   {
@@ -112,18 +111,30 @@ export const words: Word[] = [
     kanji: "食べる",
     kana: "たべる",
     romaji: "taberu",
-    meaning: L("to eat", "食べる", "吃"),
+    meaning: L("食べる", "吃"),
     verbClass: "ichidan",
+    note: L(
+      "可能形も受身形も「食べられる」です。形は同じで、意味で区別します。",
+      "可能形和被動形都是「食べられる」。字形相同，靠意思區分。",
+    ),
     forms: [
       { id: "dictionary", jp: "食べる", kana: "たべる" },
       { id: "masu", jp: "食べます", kana: "たべます" },
       { id: "te", jp: "食べて", kana: "たべて" },
       { id: "nai", jp: "食べない", kana: "たべない" },
       { id: "ta", jp: "食べた", kana: "たべた" },
+      { id: "ba", jp: "食べれば", kana: "たべれば" },
+      { id: "volitional", jp: "食べよう", kana: "たべよう" },
+      { id: "potential", jp: "食べられる", kana: "たべられる" },
+      { id: "imperative", jp: "食べろ", kana: "たべろ" },
+      { id: "passive", jp: "食べられる", kana: "たべられる" },
+      { id: "causative", jp: "食べさせる", kana: "たべさせる" },
+      { id: "prohibitive", jp: "食べるな", kana: "たべるな" },
+      { id: "passiveCausative", jp: "食べさせられる", kana: "たべさせられる" },
     ],
     examples: [
-      ex("パンを食べます。", "ぱんをたべます。", "I eat bread.", "パンを食べます。", "我吃麵包。"),
-      ex("ゆっくり食べてください。", "ゆっくりたべてください。", "Please eat slowly.", "ゆっくり食べてください。", "請慢慢吃。"),
+      ex("パンを食べます。", "ぱんをたべます。", "パンを食べます。", "我吃麵包。"),
+      ex("ゆっくり食べてください。", "ゆっくりたべてください。", "ゆっくり食べてください。", "請慢慢吃。"),
     ],
   },
   {
@@ -132,18 +143,30 @@ export const words: Word[] = [
     kanji: "飲む",
     kana: "のむ",
     romaji: "nomu",
-    meaning: L("to drink", "飲む", "喝"),
+    meaning: L("飲む", "喝"),
     verbClass: "godan",
+    note: L(
+      "使役受身の「飲ませられる」は、会話では「飲まされる」とも言います。",
+      "被役形「飲ませられる」在口語裡也說「飲まされる」。",
+    ),
     forms: [
       { id: "dictionary", jp: "飲む", kana: "のむ" },
       { id: "masu", jp: "飲みます", kana: "のみます" },
       { id: "te", jp: "飲んで", kana: "のんで" },
       { id: "nai", jp: "飲まない", kana: "のまない" },
       { id: "ta", jp: "飲んだ", kana: "のんだ" },
+      { id: "ba", jp: "飲めば", kana: "のめば" },
+      { id: "volitional", jp: "飲もう", kana: "のもう" },
+      { id: "potential", jp: "飲める", kana: "のめる" },
+      { id: "imperative", jp: "飲め", kana: "のめ" },
+      { id: "passive", jp: "飲まれる", kana: "のまれる" },
+      { id: "causative", jp: "飲ませる", kana: "のませる" },
+      { id: "prohibitive", jp: "飲むな", kana: "のむな" },
+      { id: "passiveCausative", jp: "飲ませられる", kana: "のませられる" },
     ],
     examples: [
-      ex("水を飲みます。", "みずをのみます。", "I drink water.", "水を飲みます。", "我喝水。"),
-      ex("まだ飲みません。", "まだのみません。", "I am not drinking yet.", "まだ飲みません。", "還沒喝。"),
+      ex("水を飲みます。", "みずをのみます。", "水を飲みます。", "我喝水。"),
+      ex("まだ飲みません。", "まだのみません。", "まだ飲みません。", "還沒喝。"),
     ],
   },
   {
@@ -152,10 +175,9 @@ export const words: Word[] = [
     kanji: "行く",
     kana: "いく",
     romaji: "iku",
-    meaning: L("to go", "行く", "去"),
+    meaning: L("行く", "去"),
     verbClass: "godan",
     note: L(
-      "The て-form is 行って, not 行いて. 行く is an exception.",
       "て形は「行って」です。「行いて」ではありません。",
       "て形是「行って」，不是「行いて」。這是例外。",
     ),
@@ -165,10 +187,18 @@ export const words: Word[] = [
       { id: "te", jp: "行って", kana: "いって" },
       { id: "nai", jp: "行かない", kana: "いかない" },
       { id: "ta", jp: "行った", kana: "いった" },
+      { id: "ba", jp: "行けば", kana: "いけば" },
+      { id: "volitional", jp: "行こう", kana: "いこう" },
+      { id: "potential", jp: "行ける", kana: "いける" },
+      { id: "imperative", jp: "行け", kana: "いけ" },
+      { id: "passive", jp: "行かれる", kana: "いかれる" },
+      { id: "causative", jp: "行かせる", kana: "いかせる" },
+      { id: "prohibitive", jp: "行くな", kana: "いくな" },
+      { id: "passiveCausative", jp: "行かせられる", kana: "いかせられる" },
     ],
     examples: [
-      ex("学校に行きます。", "がっこうにいきます。", "I go to school.", "学校に行きます。", "我去學校。"),
-      ex("駅に行ってください。", "えきにいってください。", "Please go to the station.", "駅に行ってください。", "請去車站。"),
+      ex("学校に行きます。", "がっこうにいきます。", "学校に行きます。", "我去學校。"),
+      ex("駅に行ってください。", "えきにいってください。", "駅に行ってください。", "請去車站。"),
     ],
   },
   {
@@ -177,12 +207,11 @@ export const words: Word[] = [
     kanji: "来る",
     kana: "くる",
     romaji: "kuru",
-    meaning: L("to come", "来る", "來"),
+    meaning: L("来る", "來"),
     verbClass: "irregular",
     note: L(
-      "来る is irregular. The stem changes: 来ます, 来て, 来ない.",
-      "「来る」は不規則です。来ます・来て・来ない。",
-      "「来る」是不規則動詞：来ます、来て、来ない。",
+      "「来る」は不規則です。可能形と受身形はどちらも来られる。使役は来させる、被役は来させられる、禁止は来るな。",
+      "「来る」是不規則動詞。可能形和被動形都是来られる。使役是来させる，被役是来させられる，禁止是来るな。",
     ),
     forms: [
       { id: "dictionary", jp: "来る", kana: "くる" },
@@ -190,10 +219,18 @@ export const words: Word[] = [
       { id: "te", jp: "来て", kana: "きて" },
       { id: "nai", jp: "来ない", kana: "こない" },
       { id: "ta", jp: "来た", kana: "きた" },
+      { id: "ba", jp: "来れば", kana: "くれば" },
+      { id: "volitional", jp: "来よう", kana: "こよう" },
+      { id: "potential", jp: "来られる", kana: "こられる" },
+      { id: "imperative", jp: "来い", kana: "こい" },
+      { id: "passive", jp: "来られる", kana: "こられる" },
+      { id: "causative", jp: "来させる", kana: "こさせる" },
+      { id: "prohibitive", jp: "来るな", kana: "くるな" },
+      { id: "passiveCausative", jp: "来させられる", kana: "こさせられる" },
     ],
     examples: [
-      ex("友達が来ます。", "ともだちがきます。", "A friend is coming.", "友達が来ます。", "朋友要來。"),
-      ex("ここに来てください。", "ここにきてください。", "Please come here.", "ここに来てください。", "請到這裡來。"),
+      ex("友達が来ます。", "ともだちがきます。", "友達が来ます。", "朋友要來。"),
+      ex("ここに来てください。", "ここにきてください。", "ここに来てください。", "請到這裡來。"),
     ],
   },
   {
@@ -202,18 +239,30 @@ export const words: Word[] = [
     kanji: "見る",
     kana: "みる",
     romaji: "miru",
-    meaning: L("to see, to watch", "見る", "看"),
+    meaning: L("見る", "看"),
     verbClass: "ichidan",
+    note: L(
+      "一段動詞の可能形と受身形は同じ「見られる」です。",
+      "一段動詞的可能形和被動形都是「見られる」。",
+    ),
     forms: [
       { id: "dictionary", jp: "見る", kana: "みる" },
       { id: "masu", jp: "見ます", kana: "みます" },
       { id: "te", jp: "見て", kana: "みて" },
       { id: "nai", jp: "見ない", kana: "みない" },
       { id: "ta", jp: "見た", kana: "みた" },
+      { id: "ba", jp: "見れば", kana: "みれば" },
+      { id: "volitional", jp: "見よう", kana: "みよう" },
+      { id: "potential", jp: "見られる", kana: "みられる" },
+      { id: "imperative", jp: "見ろ", kana: "みろ" },
+      { id: "passive", jp: "見られる", kana: "みられる" },
+      { id: "causative", jp: "見させる", kana: "みさせる" },
+      { id: "prohibitive", jp: "見るな", kana: "みるな" },
+      { id: "passiveCausative", jp: "見させられる", kana: "みさせられる" },
     ],
     examples: [
-      ex("本を見ます。", "ほんをみます。", "I look at a book.", "本を見ます。", "我看書。"),
-      ex("猫を見てください。", "ねこをみてください。", "Please look at the cat.", "猫を見てください。", "請看這隻貓。"),
+      ex("本を見ます。", "ほんをみます。", "本を見ます。", "我看書。"),
+      ex("猫を見てください。", "ねこをみてください。", "猫を見てください。", "請看這隻貓。"),
     ],
   },
   {
@@ -222,7 +271,7 @@ export const words: Word[] = [
     kanji: "書く",
     kana: "かく",
     romaji: "kaku",
-    meaning: L("to write", "書く", "寫"),
+    meaning: L("書く", "寫"),
     verbClass: "godan",
     forms: [
       { id: "dictionary", jp: "書く", kana: "かく" },
@@ -230,10 +279,18 @@ export const words: Word[] = [
       { id: "te", jp: "書いて", kana: "かいて" },
       { id: "nai", jp: "書かない", kana: "かかない" },
       { id: "ta", jp: "書いた", kana: "かいた" },
+      { id: "ba", jp: "書けば", kana: "かけば" },
+      { id: "volitional", jp: "書こう", kana: "かこう" },
+      { id: "potential", jp: "書ける", kana: "かける" },
+      { id: "imperative", jp: "書け", kana: "かけ" },
+      { id: "passive", jp: "書かれる", kana: "かかれる" },
+      { id: "causative", jp: "書かせる", kana: "かかせる" },
+      { id: "prohibitive", jp: "書くな", kana: "かくな" },
+      { id: "passiveCausative", jp: "書かせられる", kana: "かかせられる" },
     ],
     examples: [
-      ex("名前を書きます。", "なまえをかきます。", "I write my name.", "名前を書きます。", "我寫名字。"),
-      ex("ここに書いてください。", "ここにかいてください。", "Please write here.", "ここに書いてください。", "請寫在這裡。"),
+      ex("名前を書きます。", "なまえをかきます。", "名前を書きます。", "我寫名字。"),
+      ex("ここに書いてください。", "ここにかいてください。", "ここに書いてください。", "請寫在這裡。"),
     ],
   },
   {
@@ -242,7 +299,7 @@ export const words: Word[] = [
     kanji: "買う",
     kana: "かう",
     romaji: "kau",
-    meaning: L("to buy", "買う", "買"),
+    meaning: L("買う", "買"),
     verbClass: "godan",
     forms: [
       { id: "dictionary", jp: "買う", kana: "かう" },
@@ -250,10 +307,18 @@ export const words: Word[] = [
       { id: "te", jp: "買って", kana: "かって" },
       { id: "nai", jp: "買わない", kana: "かわない" },
       { id: "ta", jp: "買った", kana: "かった" },
+      { id: "ba", jp: "買えば", kana: "かえば" },
+      { id: "volitional", jp: "買おう", kana: "かおう" },
+      { id: "potential", jp: "買える", kana: "かえる" },
+      { id: "imperative", jp: "買え", kana: "かえ" },
+      { id: "passive", jp: "買われる", kana: "かわれる" },
+      { id: "causative", jp: "買わせる", kana: "かわせる" },
+      { id: "prohibitive", jp: "買うな", kana: "かうな" },
+      { id: "passiveCausative", jp: "買わせられる", kana: "かわせられる" },
     ],
     examples: [
-      ex("本を買います。", "ほんをかいます。", "I buy a book.", "本を買います。", "我買書。"),
-      ex("水を買ってください。", "みずをかってください。", "Please buy water.", "水を買ってください。", "請買水。"),
+      ex("本を買います。", "ほんをかいます。", "本を買います。", "我買書。"),
+      ex("水を買ってください。", "みずをかってください。", "水を買ってください。", "請買水。"),
     ],
   },
   {
@@ -262,12 +327,11 @@ export const words: Word[] = [
     kanji: "勉強する",
     kana: "べんきょうする",
     romaji: "benkyou suru",
-    meaning: L("to study", "勉強する", "學習"),
+    meaning: L("勉強する", "學習"),
     verbClass: "irregular",
     note: L(
-      "する-verbs conjugate like する: します, して, しない, した.",
-      "「する」動詞は「します・して・しない・した」と活用します。",
-      "する動詞按する變化：します、して、しない、した。",
+      "可能形は「勉強できる」。受身は勉強される、使役は勉強させる、禁止は勉強するな、被役は勉強させられる。",
+      "可能形是「勉強できる」。被動是勉強される，使役是勉強させる，禁止是勉強するな，被役是勉強させられる。",
     ),
     forms: [
       { id: "dictionary", jp: "勉強する", kana: "べんきょうする" },
@@ -275,10 +339,18 @@ export const words: Word[] = [
       { id: "te", jp: "勉強して", kana: "べんきょうして" },
       { id: "nai", jp: "勉強しない", kana: "べんきょうしない" },
       { id: "ta", jp: "勉強した", kana: "べんきょうした" },
+      { id: "ba", jp: "勉強すれば", kana: "べんきょうすれば" },
+      { id: "volitional", jp: "勉強しよう", kana: "べんきょうしよう" },
+      { id: "potential", jp: "勉強できる", kana: "べんきょうできる" },
+      { id: "imperative", jp: "勉強しろ", kana: "べんきょうしろ" },
+      { id: "passive", jp: "勉強される", kana: "べんきょうされる" },
+      { id: "causative", jp: "勉強させる", kana: "べんきょうさせる" },
+      { id: "prohibitive", jp: "勉強するな", kana: "べんきょうするな" },
+      { id: "passiveCausative", jp: "勉強させられる", kana: "べんきょうさせられる" },
     ],
     examples: [
-      ex("学校で勉強します。", "がっこうでべんきょうします。", "I study at school.", "学校で勉強します。", "我在學校學習。"),
-      ex("日本語を勉強します。", "にほんごをべんきょうします。", "I study Japanese.", "日本語を勉強します。", "我學習日語。"),
+      ex("学校で勉強します。", "がっこうでべんきょうします。", "学校で勉強します。", "我在學校學習。"),
+      ex("日本語を勉強します。", "にほんごをべんきょうします。", "日本語を勉強します。", "我學習日語。"),
     ],
   },
   {
@@ -287,7 +359,7 @@ export const words: Word[] = [
     kanji: "高い",
     kana: "たかい",
     romaji: "takai",
-    meaning: L("expensive; tall; high", "高い", "貴；高"),
+    meaning: L("高い", "貴；高"),
     adjKind: "i",
     forms: [
       { id: "plain", jp: "高い", kana: "たかい" },
@@ -296,8 +368,8 @@ export const words: Word[] = [
       { id: "connective", jp: "高くて", kana: "たかくて" },
     ],
     examples: [
-      ex("この本は高いです。", "このほんはたかいです。", "This book is expensive.", "この本は高いです。", "這本書很貴。"),
-      ex("あまり高くないです。", "あまりたかくないです。", "It is not very expensive.", "あまり高くないです。", "並不太貴。"),
+      ex("この本は高いです。", "このほんはたかいです。", "この本は高いです。", "這本書很貴。"),
+      ex("あまり高くないです。", "あまりたかくないです。", "あまり高くないです。", "並不太貴。"),
     ],
   },
   {
@@ -306,7 +378,7 @@ export const words: Word[] = [
     kanji: "新しい",
     kana: "あたらしい",
     romaji: "atarashii",
-    meaning: L("new", "新しい", "新的"),
+    meaning: L("新しい", "新的"),
     adjKind: "i",
     forms: [
       { id: "plain", jp: "新しい", kana: "あたらしい" },
@@ -315,8 +387,8 @@ export const words: Word[] = [
       { id: "connective", jp: "新しくて", kana: "あたらしくて" },
     ],
     examples: [
-      ex("新しい本が好きです。", "あたらしいほんがすきです。", "I like new books.", "新しい本が好きです。", "我喜歡新書。"),
-      ex("この駅は新しいです。", "このえきはあたらしいです。", "This station is new.", "この駅は新しいです。", "這個車站是新的。"),
+      ex("新しい本が好きです。", "あたらしいほんがすきです。", "新しい本が好きです。", "我喜歡新書。"),
+      ex("この駅は新しいです。", "このえきはあたらしいです。", "この駅は新しいです。", "這個車站是新的。"),
     ],
   },
   {
@@ -325,7 +397,7 @@ export const words: Word[] = [
     kanji: "忙しい",
     kana: "いそがしい",
     romaji: "isogashii",
-    meaning: L("busy", "忙しい", "忙"),
+    meaning: L("忙しい", "忙"),
     adjKind: "i",
     forms: [
       { id: "plain", jp: "忙しい", kana: "いそがしい" },
@@ -334,8 +406,8 @@ export const words: Word[] = [
       { id: "connective", jp: "忙しくて", kana: "いそがしくて" },
     ],
     examples: [
-      ex("今日は忙しいです。", "きょうはいそがしいです。", "I am busy today.", "今日は忙しいです。", "今天很忙。"),
-      ex("朝はいつも忙しいです。", "あさはいつもいそがしいです。", "Mornings are always busy.", "朝はいつも忙しいです。", "早上總是很忙。"),
+      ex("今日は忙しいです。", "きょうはいそがしいです。", "今日は忙しいです。", "今天很忙。"),
+      ex("朝はいつも忙しいです。", "あさはいつもいそがしいです。", "朝はいつも忙しいです。", "早上總是很忙。"),
     ],
   },
   {
@@ -344,7 +416,7 @@ export const words: Word[] = [
     kanji: "楽しい",
     kana: "たのしい",
     romaji: "tanoshii",
-    meaning: L("fun, enjoyable", "楽しい", "開心，有趣"),
+    meaning: L("楽しい", "開心，有趣"),
     adjKind: "i",
     forms: [
       { id: "plain", jp: "楽しい", kana: "たのしい" },
@@ -353,8 +425,8 @@ export const words: Word[] = [
       { id: "connective", jp: "楽しくて", kana: "たのしくて" },
     ],
     examples: [
-      ex("日本語は楽しいです。", "にほんごはたのしいです。", "Japanese is fun.", "日本語は楽しいです。", "日語很有趣。"),
-      ex("友達と話すのは楽しいです。", "ともだちとはなすのはたのしいです。", "Talking with friends is fun.", "友達と話すのは楽しいです。", "和朋友說話很開心。"),
+      ex("日本語は楽しいです。", "にほんごはたのしいです。", "日本語は楽しいです。", "日語很有趣。"),
+      ex("友達と話すのは楽しいです。", "ともだちとはなすのはたのしいです。", "友達と話すのは楽しいです。", "和朋友說話很開心。"),
     ],
   },
   {
@@ -363,10 +435,9 @@ export const words: Word[] = [
     kanji: "静か",
     kana: "しずか",
     romaji: "shizuka",
-    meaning: L("quiet", "静か", "安靜"),
+    meaning: L("静か", "安靜"),
     adjKind: "na",
     note: L(
-      "な-adjectives take な before a noun: 静かな駅. The polite predicate is 静かです.",
       "な形容詞は名詞の前で「な」をとります。静かな駅。丁寧な述語は「静かです」。",
       "な形容詞修飾名詞時加「な」：静かな駅。禮貌謂語是「静かです」。",
     ),
@@ -377,8 +448,8 @@ export const words: Word[] = [
       { id: "connective", jp: "静かな", kana: "しずかな" },
     ],
     examples: [
-      ex("この駅は静かです。", "このえきはしずかです。", "This station is quiet.", "この駅は静かです。", "這個車站很安靜。"),
-      ex("静かな朝が好きです。", "しずかなあさがすきです。", "I like quiet mornings.", "静かな朝が好きです。", "我喜歡安靜的早晨。"),
+      ex("この駅は静かです。", "このえきはしずかです。", "この駅は静かです。", "這個車站很安靜。"),
+      ex("静かな朝が好きです。", "しずかなあさがすきです。", "静かな朝が好きです。", "我喜歡安靜的早晨。"),
     ],
   },
   {
@@ -387,10 +458,9 @@ export const words: Word[] = [
     kanji: "好き",
     kana: "すき",
     romaji: "suki",
-    meaning: L("liked, fond of", "好き", "喜歡"),
+    meaning: L("好き", "喜歡"),
     adjKind: "na",
     note: L(
-      "好き is a な-adjective. Mark what you like with が: 猫が好きです。",
       "「好き」はな形容詞です。対象は「が」で示します。猫が好きです。",
       "「好き」是な形容詞。喜歡的對象用「が」：猫が好きです。",
     ),
@@ -401,8 +471,8 @@ export const words: Word[] = [
       { id: "connective", jp: "好きな", kana: "すきな" },
     ],
     examples: [
-      ex("猫が好きです。", "ねこがすきです。", "I like cats.", "猫が好きです。", "我喜歡貓。"),
-      ex("好きな本を買います。", "すきなほんをかいます。", "I buy a book I like.", "好きな本を買います。", "我買喜歡的書。"),
+      ex("猫が好きです。", "ねこがすきです。", "猫が好きです。", "我喜歡貓。"),
+      ex("好きな本を買います。", "すきなほんをかいます。", "好きな本を買います。", "我買喜歡的書。"),
     ],
   },
   {
@@ -411,10 +481,10 @@ export const words: Word[] = [
     kanji: "とても",
     kana: "とても",
     romaji: "totemo",
-    meaning: L("very", "とても", "非常"),
+    meaning: L("とても", "非常"),
     examples: [
-      ex("とても高いです。", "とてもたかいです。", "It is very expensive.", "とても高いです。", "非常貴。"),
-      ex("日本語はとても楽しいです。", "にほんごはとてもたのしいです。", "Japanese is a lot of fun.", "日本語はとても楽しいです。", "日語非常有趣。"),
+      ex("とても高いです。", "とてもたかいです。", "とても高いです。", "非常貴。"),
+      ex("日本語はとても楽しいです。", "にほんごはとてもたのしいです。", "日本語はとても楽しいです。", "日語非常有趣。"),
     ],
   },
   {
@@ -423,10 +493,10 @@ export const words: Word[] = [
     kanji: "いつも",
     kana: "いつも",
     romaji: "itsumo",
-    meaning: L("always", "いつも", "總是"),
+    meaning: L("いつも", "總是"),
     examples: [
-      ex("いつも水を飲みます。", "いつもみずをのみます。", "I always drink water.", "いつも水を飲みます。", "我總是喝水。"),
-      ex("朝はいつも忙しいです。", "あさはいつもいそがしいです。", "Mornings are always busy.", "朝はいつも忙しいです。", "早上總是很忙。"),
+      ex("いつも水を飲みます。", "いつもみずをのみます。", "いつも水を飲みます。", "我總是喝水。"),
+      ex("朝はいつも忙しいです。", "あさはいつもいそがしいです。", "朝はいつも忙しいです。", "早上總是很忙。"),
     ],
   },
   {
@@ -435,10 +505,10 @@ export const words: Word[] = [
     kanji: "よく",
     kana: "よく",
     romaji: "yoku",
-    meaning: L("often; well", "よく", "經常；好地"),
+    meaning: L("よく", "經常；好地"),
     examples: [
-      ex("よく本を読みます。", "よくほんをよみます。", "I often read books.", "よく本を読みます。", "我經常讀書。"),
-      ex("友達とよく話します。", "ともだちとよくはなします。", "I often talk with friends.", "友達とよく話します。", "我經常和朋友說話。"),
+      ex("よく本を読みます。", "よくほんをよみます。", "よく本を読みます。", "我經常讀書。"),
+      ex("友達とよく話します。", "ともだちとよくはなします。", "友達とよく話します。", "我經常和朋友說話。"),
     ],
   },
   {
@@ -447,10 +517,10 @@ export const words: Word[] = [
     kanji: "少し",
     kana: "すこし",
     romaji: "sukoshi",
-    meaning: L("a little", "少し", "一點"),
+    meaning: L("少し", "一點"),
     examples: [
-      ex("水を少し飲みます。", "みずをすこしのみます。", "I drink a little water.", "水を少し飲みます。", "我喝一點水。"),
-      ex("少し高いです。", "すこしたかいです。", "It is a little expensive.", "少し高いです。", "有一點貴。"),
+      ex("水を少し飲みます。", "みずをすこしのみます。", "水を少し飲みます。", "我喝一點水。"),
+      ex("少し高いです。", "すこしたかいです。", "少し高いです。", "有一點貴。"),
     ],
   },
   {
@@ -459,10 +529,10 @@ export const words: Word[] = [
     kanji: "ゆっくり",
     kana: "ゆっくり",
     romaji: "yukkuri",
-    meaning: L("slowly; leisurely", "ゆっくり", "慢慢地"),
+    meaning: L("ゆっくり", "慢慢地"),
     examples: [
-      ex("ゆっくり食べてください。", "ゆっくりたべてください。", "Please eat slowly.", "ゆっくり食べてください。", "請慢慢吃。"),
-      ex("ゆっくり話します。", "ゆっくりはなします。", "I speak slowly.", "ゆっくり話します。", "我說得慢。"),
+      ex("ゆっくり食べてください。", "ゆっくりたべてください。", "ゆっくり食べてください。", "請慢慢吃。"),
+      ex("ゆっくり話します。", "ゆっくりはなします。", "ゆっくり話します。", "我說得慢。"),
     ],
   },
   {
@@ -471,15 +541,14 @@ export const words: Word[] = [
     kanji: "まだ",
     kana: "まだ",
     romaji: "mada",
-    meaning: L("still; not yet", "まだ", "還；尚未"),
+    meaning: L("まだ", "還；尚未"),
     note: L(
-      "With a negative, まだ means “not yet”: まだ行きません。",
       "否定と一緒だと「まだ〜ない」は「まだしていない」です。",
       "和否定一起表示「還沒」：まだ行きません。",
     ),
     examples: [
-      ex("まだ飲みません。", "まだのみません。", "I won't drink yet.", "まだ飲みません。", "還沒喝。"),
-      ex("友達はまだ来ません。", "ともだちはまだきません。", "My friend has not come yet.", "友達はまだ来ません。", "朋友還沒來。"),
+      ex("まだ飲みません。", "まだのみません。", "まだ飲みません。", "還沒喝。"),
+      ex("友達はまだ来ません。", "ともだちはまだきません。", "友達はまだ来ません。", "朋友還沒來。"),
     ],
   },
 ];

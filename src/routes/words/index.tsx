@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import type { Pos } from "@/lib/content/types";
-import { words } from "@/lib/content/words";
 import { useProgress, masteryLevel } from "@/lib/store";
 import { Mastery, PageHeader } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -24,6 +24,7 @@ function WordsPage() {
   const showRomaji = useProgress((state) => state.showRomaji);
   const setShowRomaji = useProgress((state) => state.setShowRomaji);
   const stats = useProgress((state) => state.words);
+  const words = useCourse().words;
   const [pos, setPos] = useState<Pos | "all">("all");
   const [query, setQuery] = useState("");
 
@@ -39,7 +40,7 @@ function WordsPage() {
         word.meaning[locale].toLowerCase().includes(needle)
       );
     });
-  }, [locale, pos, query]);
+  }, [locale, pos, query, words]);
 
   return (
     <div>

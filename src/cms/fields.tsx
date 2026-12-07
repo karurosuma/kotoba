@@ -1,0 +1,173 @@
+import type { Locale, Localized, Question } from "@/lib/content/types";
+import { cmsCopy } from "./copy";
+import { blankChoiceQuestion, blankOrderQuestion, emptyLocalized } from "./model";
+
+const inputClass =
+  "mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+export function Field({
+  label,
+  value,
+  onChange,
+  area,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  area?: boolean;
+}) {
+  return (
+    <label className="block text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      {area ? (
+        <textarea className={`${inputClass} min-h-24`} value={value} onChange={(event) => onChange(event.target.value)} />
+      ) : (
+        <input className={inputClass} value={value} onChange={(event) => onChange(event.target.value)} />
+      )}
+    </label>
+  );
+}
+
+export function Trio({
+  label,
+  value,
+  onChange,
+  area,
+}: {
+  label: string;
+  value: Localized;
+  onChange: (value: Localized) => void;
+  area?: boolean;
+}) {
+  const locales: Locale[] = ["ja", "zh"];
+  return (
+    <fieldset className="grid gap-3 sm:grid-cols-3">
+      <legend className="mb-1 text-sm text-muted-foreground">{label}</legend>
+      {locales.map((locale) => (
+        <label key={locale} className="block text-sm">
+          <span className="text-xs tracking-widest text-muted-foreground">{locale === "zh" ? "繁體" : "日本語"}</span>
+          {area ? (
+            <textarea
+              className={`${inputClass} min-h-24`}
+              value={value[locale]}
+              onChange={(event) => onChange({ ...value, [locale]: event.target.value })}
+            />
+          ) : (
+            <input
+              className={inputClass}
+              value={value[locale]}
+              onChange={(event) => onChange({ ...value, [locale]: event.target.value })}
+            />
+          )}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+export function QuestionFields({
+  locale,
+  value,
+  onChange,
+}: {
+  locale: Locale;
+  value: Question;
+  onChange: (value: Question) => void;
+}) {
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={cmsCopy.id[locale]} value={value.id} onChange={(id) => onChange({ ...value, id })} />
+        <label className="block text-sm">
+          <span className="text-muted-foreground">{cmsCopy.kind[locale]}</span>
+          <select
+            className={inputClass}
+            value={value.kind}
+            onChange={(event) => {
+              const id = value.id || "item";
+              onChange(event.target.value === "order" ? blankOrderQuestion(id) : blankChoiceQuestion(id));
+            }}
+          >
+            <option value="choice">{cmsCopy.choice[locale]}</option>
+            <option value="order">{cmsCopy.reorder[locale]}</option>
+          </select>
+        </label>
+      </div>
+      <Trio label={cmsCopy.prompt[locale]} value={value.prompt} onChange={(prompt) => onChange({ ...value, prompt })} area />
+      {value.kind === "choice" ? (
+        <>
+          <Field
+            label={cmsCopy.stimulus[locale]}
+            value={value.stimulus ?? ""}
+            onChange={(stimulus) => onChange({ ...value, stimulus: stimulus || undefined })}
+          />
+          <div className="grid gap-3">
+            <p className="text-sm text-muted-foreground">{cmsCopy.choices[locale]}</p>
+            {value.choices.map((choice, index) => (
+              <div key={index} className="rounded-xl border border-border p-3">
+                <Field
+                  label={cmsCopy.id[locale]}
+                  value={choice.id}
+                  onChange={(id) => {
+                    const choices = value.choices.map((item, itemIndex) => (itemIndex === index ? { ...item, id } : item));
+                    onChange({ ...value, choices, answer: value.answer === choice.id ? id : value.answer });
+                  }}
+                />
+                <div className="mt-3">
+                  <Trio
+                    label={cmsCopy.meaning[locale]}
+                    value={choice.text}
+                    onChange={(text) =>
+                      onChange({
+                        ...value,
+                        choices: value.choices.map((item, itemIndex) => (itemIndex === index ? { ...item, text } : item)),
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="press min-h-11 self-start rounded-full border border-border px-4 text-sm"
+              onClick={() =>
+                onChange({
+                  ...value,
+                  choices: [...value.choices, { id: `c${value.choices.length + 1}`, text: emptyLocalized() }],
+                })
+              }
+            >
+              {cmsCopy.add[locale]}
+            </button>
+          </div>
+          <label className="block text-sm">
+            <span className="text-muted-foreground">{cmsCopy.answer[locale]}</span>
+            <select className={inputClass} value={value.answer} onChange={(event) => onChange({ ...value, answer: event.target.value })}>
+              {value.choices.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.id}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field
+            label={cmsCopy.pieces[locale]}
+            area
+            value={value.bank.join("\n")}
+            onChange={(bank) => onChange({ ...value, bank: bank.split("\n") })}
+          />
+          <Field
+            label={cmsCopy.order[locale]}
+            area
+            value={value.answer.join("\n")}
+            onChange={(answer) => onChange({ ...value, answer: answer.split("\n") })}
+          />
+        </div>
+      )}
+      <Trio label={cmsCopy.explain[locale]} value={value.explain} onChange={(explain) => onChange({ ...value, explain })} area />
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { grammarPoints } from "@/lib/content/grammar";
 import { useProgress } from "@/lib/store";
 import { PageHeader } from "@/components/ui";
 
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/grammar/")({
 function GrammarPage() {
   const locale = useProgress((state) => state.locale);
   const done = useProgress((state) => state.grammarDone);
+  const grammarPoints = useCourse().grammar;
 
   return (
     <div>

@@ -12,7 +12,7 @@ const wordStat = z.object({
 
 const attempt = z.object({
   nonce: z.string().min(1).max(80),
-  kind: z.enum(["assignment", "exam", "grammar", "sentences"]),
+  kind: z.enum(["assignment", "exam", "grammar", "sentences", "particles", "reading"]),
   refId: z.string().min(1).max(80),
   title: z.string().max(200),
   score: z.number().int().nonnegative(),
@@ -21,7 +21,7 @@ const attempt = z.object({
 });
 
 const progressSchema = z.object({
-  locale: z.enum(["en", "ja", "zh"]),
+  locale: z.enum(["ja", "zh", "en"]).transform((value) => (value === "en" ? "zh" : value)),
   theme: z.enum(["light", "dark", "system"]),
   showRomaji: z.boolean(),
   xp: z.number().int().nonnegative(),
@@ -29,6 +29,8 @@ const progressSchema = z.object({
   lastStudyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   words: z.record(z.string().max(40), wordStat),
   grammarDone: z.record(z.string().max(40), z.boolean()),
+  particlesDone: z.record(z.string().max(40), z.boolean()).optional(),
+  articlesDone: z.record(z.string().max(40), z.boolean()).optional(),
   attempts: z.array(attempt).max(40),
 });
 
@@ -59,6 +61,8 @@ export function buildBackup(): BackupFile {
       lastStudyDate: state.lastStudyDate,
       words: state.words,
       grammarDone: state.grammarDone,
+      particlesDone: state.particlesDone,
+      articlesDone: state.articlesDone,
       attempts: state.attempts,
     },
   };
@@ -91,5 +95,9 @@ export function parseBackup(text: string): { ok: true; data: BackupFile } | { ok
 }
 
 export function applyBackup(data: BackupFile) {
-  useProgress.setState(data.progress);
+  useProgress.setState({
+    ...data.progress,
+    particlesDone: data.progress.particlesDone ?? {},
+    articlesDone: data.progress.articlesDone ?? {},
+  });
 }

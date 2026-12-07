@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { assessmentById } from "@/lib/content/assessments";
 import { useProgress } from "@/lib/store";
 import { QuizRunner } from "@/components/quiz";
 import { quietLinkClass } from "@/components/ui";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/assess/e/$examId")({
 
 function ExamPage() {
   const { examId } = Route.useParams();
-  const item = assessmentById(examId);
+  const item = useCourse().assessments.find((entry) => entry.id === examId);
   const locale = useProgress((state) => state.locale);
 
   if (!item || item.kind !== "exam") {

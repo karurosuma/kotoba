@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useCms } from "@/cms/store";
 import { useProgress, type ThemeMode } from "@/lib/store";
 
 function applyTheme(theme: ThemeMode) {
@@ -17,7 +18,13 @@ export function AppBoot({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     void Promise.resolve(useProgress.persist.rehydrate()).finally(() => {
+      const locale = useProgress.getState().locale as string;
+      if (locale !== "ja" && locale !== "zh") useProgress.setState({ locale: "zh" });
       if (!cancelled) setReady(true);
+    });
+    void Promise.resolve(useCms.persist.rehydrate()).finally(() => {
+      const locale = useCms.getState().locale as string;
+      useCms.setState({ hydrated: true, locale: locale === "ja" ? "ja" : "zh" });
     });
     return () => {
       cancelled = true;

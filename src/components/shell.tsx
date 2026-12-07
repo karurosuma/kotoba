@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, ClipboardCheck, Home, Languages, Moon, Sun, Monitor } from "lucide-react";
+import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Moon, Sun, Monitor, Type } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
@@ -10,6 +10,8 @@ const links = [
   { to: "/", label: "navHome", icon: Home },
   { to: "/words", label: "navWords", icon: BookOpen },
   { to: "/grammar", label: "navGrammar", icon: Languages },
+  { to: "/particles", label: "navParticles", icon: Type },
+  { to: "/reading", label: "navReading", icon: BookOpenText },
   { to: "/assess", label: "navAssess", icon: ClipboardCheck },
 ] as const;
 
@@ -38,7 +40,6 @@ function LocaleSelect() {
       onChange={(event) => setLocale(event.target.value as Locale)}
       className="h-11 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <option value="en">EN</option>
       <option value="ja">日本語</option>
       <option value="zh">繁體</option>
     </select>
@@ -103,6 +104,16 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       >
         {copy.navProgress[locale]}
       </Link>
+      <Link
+        to="/studio"
+        onClick={onNavigate}
+        className={cn(
+          "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",
+          pathname.startsWith("/studio") ? "bg-secondary font-medium text-foreground" : "text-muted-foreground",
+        )}
+      >
+        {copy.navStudio[locale]}
+      </Link>
     </nav>
   );
 }
@@ -111,6 +122,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const locale = useProgress((state) => state.locale);
   const online = useOnline();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    document.documentElement.lang = locale === "ja" ? "ja" : "zh-Hant";
+  }, [locale]);
+
+  if (pathname.startsWith("/studio")) {
+    return <div className="min-h-dvh bg-background text-foreground">{children}</div>;
+  }
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -150,7 +168,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background md:hidden">
         <ul
-          className="grid grid-cols-4"
+          className="grid grid-cols-6"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           {links.map((item) => {

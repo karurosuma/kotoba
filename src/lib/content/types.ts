@@ -1,9 +1,9 @@
-export type Locale = "en" | "ja" | "zh";
+export type Locale = "ja" | "zh";
 
 export type Localized = Record<Locale, string>;
 
-export function L(en: string, ja: string, zh: string): Localized {
-  return { en, ja, zh };
+export function L(ja: string, zh: string): Localized {
+  return { ja, zh };
 }
 
 export type Pos = "noun" | "verb" | "adjective" | "adverb";
@@ -57,7 +57,24 @@ export type Example = {
 };
 
 export type WordForm = {
-  id: "dictionary" | "masu" | "te" | "nai" | "ta" | "plain" | "negative" | "past" | "connective";
+  id:
+    | "dictionary"
+    | "masu"
+    | "te"
+    | "nai"
+    | "ta"
+    | "ba"
+    | "volitional"
+    | "potential"
+    | "imperative"
+    | "passive"
+    | "causative"
+    | "prohibitive"
+    | "passiveCausative"
+    | "plain"
+    | "negative"
+    | "past"
+    | "connective";
   jp: string;
   kana: string;
 };
