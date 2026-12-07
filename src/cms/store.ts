@@ -1,16 +1,27 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Locale } from "@/lib/content/types";
-import { courseById, seedCourse, type Course } from "./model";
+import type { Locale, Localized } from "@/lib/content/types";
+import { blankCourse, courseById, courseCatalog, isCourseId, seedCourse, type Course } from "./model";
 import { useProgress } from "@/lib/store";
+
+export type StudioCourse = {
+  id: string;
+  title: Localized;
+  course: Course;
+};
 
 type CmsState = {
   locale: Locale;
   hydrated: boolean;
   updatedAt: string | null;
-  course: Course;
+  courses: StudioCourse[];
+  activeId: string;
   setLocale: (locale: Locale) => void;
-  replaceCourse: (course: Course) => void;
+  setActive: (id: string) => void;
+  createCourse: (id: string, title: Localized) => "ok" | "invalid" | "taken";
+  renameCourse: (title: Localized) => void;
+  removeCourse: (id: string) => void;
+  importCourse: (entry: StudioCourse) => void;
   resetCourse: () => void;
   updateCourse: (recipe: (course: Course) => Course) => void;
 };
@@ -25,21 +36,78 @@ const storage = {
   },
 };
 
+const starter: StudioCourse = {
+  id: "n5",
+  title: { ja: "N5", zh: "N5" },
+  course: seedCourse,
+};
+
+function touch(id: string, courses: StudioCourse[], recipe: (course: Course) => Course, updatedAt: string) {
+  return {
+    courses: courses.map((item) => (item.id === id ? { ...item, course: recipe(item.course) } : item)),
+    updatedAt,
+  };
+}
+
+export function activeCourse(state: Pick<CmsState, "courses" | "activeId">): Course {
+  return state.courses.find((item) => item.id === state.activeId)?.course ?? state.courses[0]?.course ?? starter.course;
+}
+
 export const useCms = create<CmsState>()(
   persist(
     (set) => ({
       locale: "zh",
       hydrated: false,
       updatedAt: null,
-      course: seedCourse,
+      courses: [starter],
+      activeId: starter.id,
       setLocale: (locale) => set({ locale }),
-      replaceCourse: (course) => set({ course, updatedAt: new Date().toISOString() }),
-      resetCourse: () => set({ course: seedCourse, updatedAt: new Date().toISOString() }),
-      updateCourse: (recipe) =>
+      setActive: (id) =>
+        set((state) => (state.courses.some((item) => item.id === id) ? { activeId: id } : state)),
+      createCourse: (id, title) => {
+        const next = id.trim().toLowerCase();
+        if (!isCourseId(next)) return "invalid";
+        let result: "ok" | "taken" = "ok";
+        set((state) => {
+          if (state.courses.some((item) => item.id === next)) {
+            result = "taken";
+            return state;
+          }
+          return {
+            courses: [...state.courses, { id: next, title, course: blankCourse() }],
+            activeId: next,
+            updatedAt: new Date().toISOString(),
+          };
+        });
+        return result;
+      },
+      renameCourse: (title) =>
         set((state) => ({
-          course: recipe(state.course),
+          courses: state.courses.map((item) => (item.id === state.activeId ? { ...item, title } : item)),
           updatedAt: new Date().toISOString(),
         })),
+      removeCourse: (id) =>
+        set((state) => {
+          if (state.courses.length < 2) return state;
+          const courses = state.courses.filter((item) => item.id !== id);
+          return { courses, activeId: state.activeId === id ? courses[0].id : state.activeId };
+        }),
+      importCourse: (entry) =>
+        set((state) => {
+          const exists = state.courses.some((item) => item.id === entry.id);
+          const courses = exists
+            ? state.courses.map((item) => (item.id === entry.id ? entry : item))
+            : [...state.courses, entry];
+          return { courses, activeId: entry.id, updatedAt: new Date().toISOString() };
+        }),
+      resetCourse: () =>
+        set((state) => {
+          const published = courseCatalog.find((item) => item.id === state.activeId);
+          const course = published ? structuredClone(published.course) : blankCourse();
+          return touch(state.activeId, state.courses, () => course, new Date().toISOString());
+        }),
+      updateCourse: (recipe) =>
+        set((state) => touch(state.activeId, state.courses, recipe, new Date().toISOString())),
     }),
     {
       name: "kotoba-cms",
@@ -48,8 +116,40 @@ export const useCms = create<CmsState>()(
       partialize: (state) => ({
         locale: state.locale,
         updatedAt: state.updatedAt,
-        course: state.course,
+        courses: state.courses,
+        activeId: state.activeId,
       }),
+      merge: (persisted, current) => {
+        const saved = persisted as {
+          locale?: Locale;
+          updatedAt?: string | null;
+          course?: Course;
+          courses?: StudioCourse[];
+          activeId?: string;
+        };
+        if (saved.courses?.length) {
+          const activeId = saved.courses.some((item) => item.id === saved.activeId)
+            ? saved.activeId!
+            : saved.courses[0].id;
+          return {
+            ...current,
+            locale: saved.locale === "ja" ? "ja" : "zh",
+            updatedAt: saved.updatedAt ?? null,
+            courses: saved.courses,
+            activeId,
+          };
+        }
+        if (saved.course) {
+          return {
+            ...current,
+            locale: saved.locale === "ja" ? "ja" : "zh",
+            updatedAt: saved.updatedAt ?? null,
+            courses: [{ id: "n5", title: { ja: "N5", zh: "N5" }, course: saved.course }],
+            activeId: "n5",
+          };
+        }
+        return { ...current, locale: saved.locale === "ja" ? "ja" : "zh" };
+      },
     },
   ),
 );

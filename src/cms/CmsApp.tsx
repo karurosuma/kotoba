@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Assessment } from "@/lib/content/assessments";
 import type { GrammarPoint } from "@/lib/content/grammar";
-import type { Locale, Question, Word } from "@/lib/content/types";
+import type { Locale, Localized, Question, Word } from "@/lib/content/types";
 import { cmsCopy } from "./copy";
 import { Field, QuestionFields, Trio } from "./fields";
 import {
@@ -9,12 +9,13 @@ import {
   blankExample,
   blankGrammar,
   blankWord,
+  courseCatalog,
   downloadCourse,
   moveItem,
   parseCourseFile,
   type Course,
 } from "./model";
-import { useCms } from "./store";
+import { activeCourse, useCms, type StudioCourse } from "./store";
 
 type View =
   | { name: "home" }
@@ -56,13 +57,16 @@ function section(view: View) {
 function Studio({ studyHref }: { studyHref?: string }) {
   const locale = useCms((state) => state.locale);
   const setLocale = useCms((state) => state.setLocale);
-  const course = useCms((state) => state.course);
+  const courses = useCms((state) => state.courses);
+  const activeId = useCms((state) => state.activeId);
+  const setActive = useCms((state) => state.setActive);
+  const active = courses.find((item) => item.id === activeId) ?? courses[0];
+  const course = active.course;
   const updatedAt = useCms((state) => state.updatedAt);
-  const replaceCourse = useCms((state) => state.replaceCourse);
   const resetCourse = useCms((state) => state.resetCourse);
   const [view, setView] = useState<View>({ name: "home" });
   const [notice, setNotice] = useState<string | null>(null);
-  const [pending, setPending] = useState<Course | null>(null);
+  const [pending, setPending] = useState<StudioCourse | null>(null);
   const [resetArmed, setResetArmed] = useState(false);
 
   return (
@@ -74,6 +78,23 @@ function Studio({ studyHref }: { studyHref?: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
+            aria-label={cmsCopy.courses[locale]}
+            value={active.id}
+            onChange={(event) => {
+              setActive(event.target.value);
+              setView({ name: "home" });
+              setPending(null);
+              setResetArmed(false);
+            }}
+            className="h-11 max-w-40 rounded-lg border border-border bg-card px-2 text-sm"
+          >
+            {courses.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title[locale] || item.id}
+              </option>
+            ))}
+          </select>
+          <select
             aria-label="Language"
             value={locale}
             onChange={(event) => setLocale(event.target.value as Locale)}
@@ -82,7 +103,7 @@ function Studio({ studyHref }: { studyHref?: string }) {
             <option value="ja">日本語</option>
             <option value="zh">繁體</option>
           </select>
-          <button type="button" className={button} onClick={() => { downloadCourse(course); setNotice(cmsCopy.saved[locale]); }}>
+          <button type="button" className={button} onClick={() => { downloadCourse(active); setNotice(`${active.id}.json · ${cmsCopy.saved[locale]}`); }}>
             {cmsCopy.exportFile[locale]}
           </button>
           <label className={button}>
@@ -97,14 +118,15 @@ function Studio({ studyHref }: { studyHref?: string }) {
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = () => {
-                  const parsed = parseCourseFile(String(reader.result ?? ""));
+                  const parsed = parseCourseFile(String(reader.result ?? ""), file.name);
                   if (!parsed.ok) {
                     setPending(null);
                     setNotice(cmsCopy.invalid[locale]);
                     return;
                   }
-                  setPending(parsed.course);
-                  setNotice(cmsCopy.importConfirm[locale]);
+                  setPending({ id: parsed.id, title: parsed.title, course: parsed.course });
+                  const exists = useCms.getState().courses.some((item) => item.id === parsed.id);
+                  setNotice(`${parsed.id}.json · ${exists ? cmsCopy.importConfirm[locale] : cmsCopy.importAdd[locale]}`);
                 };
                 reader.readAsText(file);
               }}
@@ -145,7 +167,7 @@ function Studio({ studyHref }: { studyHref?: string }) {
             type="button"
             className={primary}
             onClick={() => {
-              replaceCourse(pending);
+              useCms.getState().importCourse(pending);
               setPending(null);
               setNotice(cmsCopy.loaded[locale]);
               setView({ name: "home" });
@@ -163,13 +185,18 @@ function Studio({ studyHref }: { studyHref?: string }) {
         {view.name === "home" ? (
           <Home
             locale={locale}
-            course={course}
+            entry={active}
+            courseCount={courses.length}
             updatedAt={updatedAt}
             resetArmed={resetArmed}
             onResetArm={setResetArmed}
             onReset={() => {
               resetCourse();
               setResetArmed(false);
+            }}
+            onCreated={() => {
+              setNotice(cmsCopy.courseCreated[locale]);
+              setView({ name: "home" });
             }}
           />
         ) : null}
@@ -260,19 +287,30 @@ function Studio({ studyHref }: { studyHref?: string }) {
 
 function Home({
   locale,
-  course,
+  entry,
+  courseCount,
   updatedAt,
   resetArmed,
   onResetArm,
   onReset,
+  onCreated,
 }: {
   locale: Locale;
-  course: Course;
+  entry: StudioCourse;
+  courseCount: number;
   updatedAt: string | null;
   resetArmed: boolean;
   onResetArm: (value: boolean) => void;
   onReset: () => void;
+  onCreated: () => void;
 }) {
+  const course = entry.course;
+  const published = courseCatalog.some((item) => item.id === entry.id);
+  const [draftId, setDraftId] = useState("");
+  const [titleJa, setTitleJa] = useState("");
+  const [titleZh, setTitleZh] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [deleteArmed, setDeleteArmed] = useState(false);
   const cards = [
     [cmsCopy.words[locale], course.words.length],
     [cmsCopy.grammar[locale], course.grammar.length],
@@ -282,6 +320,29 @@ function Home({
   return (
     <div>
       <p className="max-w-2xl text-muted-foreground">{cmsCopy.lead[locale]}</p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm">
+          <span className="text-muted-foreground">{cmsCopy.courseTitleJa[locale]}</span>
+          <input
+            value={entry.title.ja}
+            maxLength={80}
+            onChange={(event) => useCms.getState().renameCourse({ ...entry.title, ja: event.target.value })}
+            className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted-foreground">{cmsCopy.courseTitleZh[locale]}</span>
+          <input
+            value={entry.title.zh}
+            maxLength={80}
+            onChange={(event) => useCms.getState().renameCourse({ ...entry.title, zh: event.target.value })}
+            className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
+          />
+        </label>
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {cmsCopy.courseId[locale]} · {entry.id}.json
+      </p>
       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-4 sm:grid-cols-4">
         {cards.map(([label, value]) => (
           <div key={label}>
@@ -293,23 +354,107 @@ function Home({
       <p className="mt-3 text-sm text-muted-foreground">
         {updatedAt ? `${cmsCopy.updated[locale]} · ${updatedAt.slice(0, 16).replace("T", " ")}` : cmsCopy.never[locale]}
       </p>
-      <div className="mt-8">
+      <form
+        className="mt-8 grid gap-3 border-t border-border pt-6 sm:grid-cols-[8rem_1fr_1fr_auto]"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const result = useCms.getState().createCourse(draftId, {
+            ja: titleJa.trim() || draftId.trim().toLowerCase(),
+            zh: titleZh.trim() || titleJa.trim() || draftId.trim().toLowerCase(),
+          });
+          if (result === "invalid") {
+            setError(cmsCopy.courseIdInvalid[locale]);
+            return;
+          }
+          if (result === "taken") {
+            setError(cmsCopy.courseIdTaken[locale]);
+            return;
+          }
+          setDraftId("");
+          setTitleJa("");
+          setTitleZh("");
+          setError(null);
+          onCreated();
+        }}
+      >
+        <label className="block text-sm">
+          <span className="text-muted-foreground">{cmsCopy.courseId[locale]}</span>
+          <input
+            value={draftId}
+            maxLength={40}
+            placeholder="n4"
+            onChange={(event) => setDraftId(event.target.value)}
+            className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted-foreground">{cmsCopy.courseTitleJa[locale]}</span>
+          <input
+            value={titleJa}
+            maxLength={80}
+            onChange={(event) => setTitleJa(event.target.value)}
+            className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted-foreground">{cmsCopy.courseTitleZh[locale]}</span>
+          <input
+            value={titleZh}
+            maxLength={80}
+            onChange={(event) => setTitleZh(event.target.value)}
+            className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
+          />
+        </label>
+        <button type="submit" className={`${primary} sm:self-end`}>
+          {cmsCopy.newCourse[locale]}
+        </button>
+      </form>
+      {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
+      <div className="mt-8 flex flex-wrap gap-2">
         {resetArmed ? (
-          <div className="flex flex-wrap gap-2">
+          <>
             <button type="button" className={primary} onClick={onReset}>
-              {cmsCopy.reset[locale]}
+              {published ? cmsCopy.reset[locale] : cmsCopy.resetEmpty[locale]}
             </button>
             <button type="button" className={button} onClick={() => onResetArm(false)}>
               {cmsCopy.cancel[locale]}
             </button>
-          </div>
+          </>
         ) : (
           <button type="button" className={button} onClick={() => onResetArm(true)}>
-            {cmsCopy.reset[locale]}
+            {published ? cmsCopy.reset[locale] : cmsCopy.resetEmpty[locale]}
           </button>
         )}
-        {resetArmed ? <p className="mt-2 text-sm text-muted-foreground">{cmsCopy.resetConfirm[locale]}</p> : null}
+        {courseCount > 1 ? (
+          deleteArmed ? (
+            <>
+              <button
+                type="button"
+                className={primary}
+                onClick={() => {
+                  useCms.getState().removeCourse(entry.id);
+                  setDeleteArmed(false);
+                }}
+              >
+                {cmsCopy.deleteCourse[locale]}
+              </button>
+              <button type="button" className={button} onClick={() => setDeleteArmed(false)}>
+                {cmsCopy.cancel[locale]}
+              </button>
+            </>
+          ) : (
+            <button type="button" className={button} onClick={() => setDeleteArmed(true)}>
+              {cmsCopy.deleteCourse[locale]}
+            </button>
+          )
+        ) : null}
       </div>
+      {resetArmed ? (
+        <p className="mt-2 text-sm text-muted-foreground">
+          {published ? cmsCopy.resetConfirm[locale] : cmsCopy.resetEmptyConfirm[locale]}
+        </p>
+      ) : null}
+      {deleteArmed ? <p className="mt-2 text-sm text-muted-foreground">{cmsCopy.deleteCourseConfirm[locale]}</p> : null}
     </div>
   );
 }
@@ -412,11 +557,11 @@ function useDraftError(locale: Locale) {
 }
 
 function WordEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone: () => void }) {
-  const existing = useCms((state) => state.course.words.find((word) => word.id === id));
+  const existing = useCms((state) => activeCourse(state).words.find((word) => word.id === id));
   const [draft, setDraft] = useState<Word>(existing ?? blankWord());
   const { error, guard } = useDraftError(locale);
   function save() {
-    const words = useCms.getState().course.words;
+    const words = activeCourse(useCms.getState()).words;
     const taken = words.some((word) => word.id === draft.id && word.id !== id);
     if (!guard(draft.id, taken)) return;
     useCms.getState().updateCourse((course) => ({
@@ -541,7 +686,7 @@ function Examples({
 }
 
 function LessonEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone: () => void }) {
-  const existing = useCms((state) => state.course.grammar.find((point) => point.id === id));
+  const existing = useCms((state) => activeCourse(state).grammar.find((point) => point.id === id));
   const [draft, setDraft] = useState<GrammarPoint>(existing ?? blankGrammar());
   const { error, guard } = useDraftError(locale);
   return (
@@ -550,7 +695,7 @@ function LessonEditor({ locale, id, onDone }: { locale: Locale; id: string; onDo
         locale={locale}
         onBack={onDone}
         onSave={() => {
-          const taken = useCms.getState().course.grammar.some((point) => point.id === draft.id && point.id !== id);
+          const taken = activeCourse(useCms.getState()).grammar.some((point) => point.id === draft.id && point.id !== id);
           if (!guard(draft.id, taken)) return;
           useCms.getState().updateCourse((course) => ({
             ...course,
@@ -590,7 +735,7 @@ function LessonEditor({ locale, id, onDone }: { locale: Locale; id: string; onDo
 }
 
 function SentenceEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone: () => void }) {
-  const existing = useCms((state) => state.course.sentences.find((item) => item.id === id));
+  const existing = useCms((state) => activeCourse(state).sentences.find((item) => item.id === id));
   const [draft, setDraft] = useState<Question>(existing ?? { ...blankWordQuestion() });
   const { error, guard } = useDraftError(locale);
   return (
@@ -599,7 +744,7 @@ function SentenceEditor({ locale, id, onDone }: { locale: Locale; id: string; on
         locale={locale}
         onBack={onDone}
         onSave={() => {
-          const taken = useCms.getState().course.sentences.some((item) => item.id === draft.id && item.id !== id);
+          const taken = activeCourse(useCms.getState()).sentences.some((item) => item.id === draft.id && item.id !== id);
           if (!guard(draft.id, taken)) return;
           useCms.getState().updateCourse((course) => ({
             ...course,
@@ -638,7 +783,7 @@ function blankWordQuestion(): Question {
 }
 
 function TestEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone: () => void }) {
-  const existing = useCms((state) => state.course.assessments.find((item) => item.id === id));
+  const existing = useCms((state) => activeCourse(state).assessments.find((item) => item.id === id));
   const [draft, setDraft] = useState<Assessment>(existing ?? blankAssessment());
   const { error, guard } = useDraftError(locale);
   return (
@@ -647,7 +792,7 @@ function TestEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone
         locale={locale}
         onBack={onDone}
         onSave={() => {
-          const taken = useCms.getState().course.assessments.some((item) => item.id === draft.id && item.id !== id);
+          const taken = activeCourse(useCms.getState()).assessments.some((item) => item.id === draft.id && item.id !== id);
           if (!guard(draft.id, taken)) return;
           useCms.getState().updateCourse((course) => ({
             ...course,

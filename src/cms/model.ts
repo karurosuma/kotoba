@@ -20,6 +20,8 @@ export type CourseFile = {
   app: "kotoba-cms";
   version: 1;
   exportedAt: string;
+  id?: string;
+  title?: Localized;
   course: Course;
 };
 
@@ -148,7 +150,7 @@ const publishedFiles = import.meta.glob("../../contents/*.json", {
   import: "default",
 }) as Record<string, unknown>;
 
-function courseIdFrom(path: string, explicit: string | undefined) {
+function idFromFile(path: string, explicit: string | undefined) {
   const file = path.split("/").pop() ?? path;
   const stem = file.replace(/\.json$/i, "");
   return (explicit || stem).trim().toLowerCase();
@@ -179,7 +181,7 @@ export function loadCatalog(): CourseEntry[] {
   const entries = Object.entries(publishedFiles).map(([path, raw]) => {
     const parsed = courseFileSchema.safeParse(raw);
     if (!parsed.success) throw new Error(issueText(path, parsed.error));
-    const id = courseIdFrom(path, parsed.data.id);
+    const id = idFromFile(path, parsed.data.id);
     if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) {
       throw new Error(`${path}: course id must be letters, numbers, and hyphens`);
     }
@@ -274,32 +276,62 @@ export function blankAssessment(): Assessment {
   };
 }
 
-export function downloadCourse(course: Course) {
+export function blankCourse(): Course {
+  return { words: [], grammar: [], particles: [], articles: [], sentences: [], assessments: [] };
+}
+
+const courseIdPattern = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+export function courseIdFrom(value: string) {
+  return value.trim().toLowerCase().replace(/\.json$/i, "");
+}
+
+export function isCourseId(id: string) {
+  return courseIdPattern.test(id);
+}
+
+export function downloadCourse(entry: { id: string; title: Localized; course: Course }) {
   const exportedAt = new Date().toISOString();
-  const file: CourseFile = { app: "kotoba-cms", version: 1, exportedAt, course };
+  const file: CourseFile = {
+    app: "kotoba-cms",
+    version: 1,
+    exportedAt,
+    id: entry.id,
+    title: entry.title,
+    course: entry.course,
+  };
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "course.json";
+  link.download = `${entry.id}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
 }
 
-export function parseCourseFile(raw: string): { ok: true; course: Course } | { ok: false } {
+export function parseCourseFile(
+  raw: string,
+  filename = "",
+): { ok: true; id: string; title: Localized; course: Course } | { ok: false } {
   if (raw.length > 2_000_000) return { ok: false };
   try {
     const parsed = courseFileSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) return { ok: false };
+    const id = courseIdFrom(parsed.data.id || filename);
+    if (!isCourseId(id)) return { ok: false };
+    const given = parsed.data.title;
+    const title = given ? { ja: given.ja || id, zh: given.zh || given.ja || id } : { ja: id, zh: id };
     const course = parsed.data.course;
     return {
       ok: true,
+      id,
+      title,
       course: {
         ...course,
-        particles: course.particles ?? seedCourse.particles,
-        articles: course.articles ?? seedCourse.articles,
+        particles: course.particles ?? [],
+        articles: course.articles ?? [],
       },
     };
   } catch {
