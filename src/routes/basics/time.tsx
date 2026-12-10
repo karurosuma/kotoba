@@ -33,12 +33,14 @@ function HourCell({
   spoken,
   active,
   onPick,
+  note,
 }: {
   label: string;
   kana: string;
   spoken: string;
   active: boolean;
   onPick: () => void;
+  note?: string;
 }) {
   return (
     <button
@@ -56,6 +58,7 @@ function HourCell({
       <span lang="ja" className="mt-1 text-center text-[10px] leading-tight text-muted-foreground">
         {kana}
       </span>
+      {note ? <span lang="ja" className="text-[9px] text-muted-foreground">{note}</span> : null}
     </button>
   );
 }
@@ -140,41 +143,45 @@ function TimePage() {
         </div>
       )}
 
-      <section className="mt-12">
+      <section className="mt-12 max-w-lg">
         <h2 className="font-display text-2xl">{copy.timeMinute[locale]}</h2>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{copy.timeMinuteNote[locale]}</p>
-        <div className="mt-4 grid max-w-lg grid-cols-2 gap-4">
-          {[
-            { title: copy.minuteFun[locale], items: funMinutes },
-            { title: copy.minutePun[locale], items: punMinutes },
-          ].map((column) => (
-            <div key={column.title}>
-              <h3 lang="ja" className="text-center font-display text-xl">
-                {column.title}
-              </h3>
-              <ul className="mt-2 grid gap-2">
-                {column.items.map((item) => (
-                  <li key={item.n}>
-                    <button
-                      type="button"
-                      onClick={() => speakJapanese(item.kana)}
-                      className="press flex aspect-[4/3] w-full flex-col items-center justify-center rounded-lg border border-border bg-card"
-                    >
-                      <span className="font-display text-2xl leading-none tabular-nums">{item.n}</span>
-                      <span lang="ja" className="mt-1 text-sm text-muted-foreground">
-                        {item.kana}
-                      </span>
-                      {item.alt ? (
-                        <span lang="ja" className="text-[10px] text-muted-foreground">
-                          {copy.alsoRead[locale]} {item.alt}
-                        </span>
-                      ) : null}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+        <p className="mt-2 text-sm text-muted-foreground">{copy.timeMinuteNote[locale]}</p>
+        <div className="mt-4 space-y-5">
+          <div>
+            <h3 lang="ja" className="text-sm text-muted-foreground">
+              {copy.minuteFun[locale]}
+            </h3>
+            <div className="mt-2 grid grid-cols-4 gap-2">
+              {funMinutes.map((item) => (
+                <HourCell
+                  key={item.n}
+                  label={String(item.n)}
+                  kana={item.kana}
+                  spoken={item.kana}
+                  active={picked === `m${item.n}`}
+                  onPick={() => setPicked(`m${item.n}`)}
+                />
+              ))}
             </div>
-          ))}
+          </div>
+          <div>
+            <h3 lang="ja" className="text-sm text-muted-foreground">
+              {copy.minutePun[locale]}
+            </h3>
+            <div className="mt-2 grid grid-cols-4 gap-2">
+              {punMinutes.map((item) => (
+                <HourCell
+                  key={item.n}
+                  label={String(item.n)}
+                  kana={item.kana}
+                  note={item.alt}
+                  spoken={item.kana}
+                  active={picked === `m${item.n}`}
+                  onPick={() => setPicked(`m${item.n}`)}
+                />
+              ))}
+            </div>
+          </div>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">{copy.halfHour[locale]}</p>
       </section>

@@ -10,14 +10,30 @@ export const Route = createFileRoute("/basics/kana")({
   component: KanaPage,
 });
 
-function Cell({ kana, kata, romaji }: { kana: Kana | null; kata: boolean; romaji: boolean }) {
+function Cell({
+  kana,
+  kata,
+  romaji,
+  active,
+  onPick,
+}: {
+  kana: Kana | null;
+  kata: boolean;
+  romaji: boolean;
+  active: boolean;
+  onPick: (kana: Kana) => void;
+}) {
   if (!kana) return <span />;
   const glyph = kata ? kana.kata : kana.hira;
   return (
     <button
       type="button"
-      onClick={() => speakJapanese(kana.hira)}
-      className="press flex min-h-14 flex-col items-center justify-center rounded-lg border border-border bg-card"
+      onClick={() => onPick(kana)}
+      className={cn(
+        "press flex min-h-14 flex-col items-center justify-center rounded-lg border bg-card",
+        active ? "border-accent bg-secondary" : "border-border",
+      )}
+      aria-pressed={active}
     >
       <span lang="ja" className="font-display text-2xl leading-none">
         {glyph}
@@ -31,6 +47,14 @@ function KanaPage() {
   const locale = useProgress((state) => state.locale);
   const [kata, setKata] = useState(false);
   const [romaji, setRomaji] = useState(false);
+  const [picked, setPicked] = useState<Kana>(gojuon[0]?.[0] ?? tsuAndN);
+
+  function pick(kana: Kana) {
+    setPicked(kana);
+    speakJapanese(kana.hira);
+  }
+
+  const glyph = kata ? picked.kata : picked.hira;
   return (
     <div>
       <Link to="/basics" className="text-sm text-muted-foreground">
@@ -38,6 +62,14 @@ function KanaPage() {
       </Link>
       <h1 className="mt-4 font-display text-4xl font-medium">{copy.basicsKana[locale]}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">{copy.basicsKanaLead[locale]}</p>
+      <div className="sticky top-0 z-10 -mx-4 mt-6 border-y border-border bg-background px-4 py-5 md:-mx-8 md:px-8">
+        <button type="button" onClick={() => speakJapanese(picked.hira)} className="flex items-end gap-4 text-left">
+          <span lang="ja" className="font-display text-8xl leading-none">
+            {glyph}
+          </span>
+          <span className="pb-2 text-lg text-muted-foreground">{picked.romaji}</span>
+        </button>
+      </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
@@ -69,9 +101,9 @@ function KanaPage() {
         <h2 className="font-display text-2xl">{copy.kanaGojuon[locale]}</h2>
         <div className="mt-3 grid grid-cols-5 gap-2">
           {gojuon.flat().map((kana, index) => (
-            <Cell key={index} kana={kana} kata={kata} romaji={romaji} />
+            <Cell key={index} kana={kana} kata={kata} romaji={romaji} active={kana?.hira === picked.hira} onPick={pick} />
           ))}
-          <Cell kana={tsuAndN} kata={kata} romaji={romaji} />
+          <Cell kana={tsuAndN} kata={kata} romaji={romaji} active={picked.hira === tsuAndN.hira} onPick={pick} />
         </div>
         <p className="mt-3 max-w-xl text-sm text-muted-foreground">{copy.kanaOld[locale]}</p>
       </section>
@@ -80,7 +112,7 @@ function KanaPage() {
         <h2 className="font-display text-2xl">{copy.kanaDakuten[locale]}</h2>
         <div className="mt-3 grid grid-cols-5 gap-2">
           {dakuten.flat().map((kana) => (
-            <Cell key={kana.hira} kana={kana} kata={kata} romaji={romaji} />
+            <Cell key={kana.hira} kana={kana} kata={kata} romaji={romaji} active={picked.hira === kana.hira} onPick={pick} />
           ))}
         </div>
       </section>
@@ -89,7 +121,7 @@ function KanaPage() {
         <h2 className="font-display text-2xl">{copy.kanaYoon[locale]}</h2>
         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {yoon.map((kana) => (
-            <Cell key={kana.hira} kana={kana} kata={kata} romaji={romaji} />
+            <Cell key={kana.hira} kana={kana} kata={kata} romaji={romaji} active={picked.hira === kana.hira} onPick={pick} />
           ))}
         </div>
       </section>

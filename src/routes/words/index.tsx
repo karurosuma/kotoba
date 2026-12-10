@@ -2,7 +2,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import type { Pos } from "@/lib/content/types";
+import type { Pos, Word } from "@/lib/content/types";
+import { adjectiveKind, verbVoice } from "@/lib/content/classify";
 import { useProgress, masteryLevel } from "@/lib/store";
 import { Mastery, PageHeader } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -18,6 +19,17 @@ const filters: { id: Pos | "all"; label: keyof typeof copy }[] = [
   { id: "adjective", label: "posAdj" },
   { id: "adverb", label: "posAdv" },
 ];
+
+function kindLabel(word: Word, locale: "ja" | "zh") {
+  const adj = adjectiveKind(word);
+  if (adj === "i") return copy.adjI[locale];
+  if (adj === "na") return copy.adjNa[locale];
+  const voice = verbVoice(word);
+  if (voice === "intransitive") return copy.intransitive[locale];
+  if (voice === "transitive") return copy.transitive[locale];
+  if (voice === "both") return copy.bothVoice[locale];
+  return null;
+}
 
 function WordsPage() {
   const locale = useProgress((state) => state.locale);
@@ -124,6 +136,9 @@ function WordsPage() {
                   </span>
                   <span className="block truncate">{word.meaning[locale]}</span>
                 </span>
+                {kindLabel(word, locale) ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">{kindLabel(word, locale)}</span>
+                ) : null}
                 <Mastery level={masteryLevel(stats[word.id])} />
               </Link>
             </li>

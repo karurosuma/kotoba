@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { prefectures, regions } from "@/lib/basics";
-import { mapBlocks, mapCols, mapRows } from "@/lib/japan-map";
+import { japanShapes, japanView } from "@/lib/japan-map";
 import { copy } from "@/lib/copy";
 import { speakJapanese } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
@@ -41,45 +41,31 @@ function PrefecturesPage() {
       <p className="mt-3 max-w-xl text-muted-foreground">{copy.basicsPrefecturesLead[locale]}</p>
 
       <div className="mt-6 max-w-xl">
-        <svg viewBox={`-0.6 -0.6 ${mapCols + 1.2} ${mapRows + 1.2}`} className="w-full" role="img" aria-label={copy.basicsPrefectures[locale]}>
-          {mapBlocks.map((block) => {
-            const item = prefectures[Number(block.code) - 1];
-            const active = block.code === selected;
-            const same = item?.region === regionId;
-            const short = block.name === "北海道" ? "北海道" : block.name.replace(/(県|都|府)$/u, "");
-            const size = Math.min(block.h * 0.5, (block.w * 0.8) / short.length);
-            const showLabel = block.w >= 2 && block.h >= 2 && size >= 0.42;
-            return (
-              <g key={block.code}>
-                <rect
-                  x={block.x + 0.12}
-                  y={block.y + 0.12}
-                  width={block.w - 0.24}
-                  height={block.h - 0.24}
-                  rx={0.28}
+        <svg
+          viewBox={`0 0 ${japanView.width} ${japanView.height}`}
+          className="h-auto w-full"
+          role="img"
+          aria-label={copy.basicsPrefectures[locale]}
+        >
+          <g transform={japanView.transform}>
+            {japanShapes.map((shape, index) => {
+              const item = prefectures[Number(shape.code) - 1];
+              const active = shape.code === selected;
+              const same = item?.region === regionId;
+              return (
+                <path
+                  key={`${shape.code}-${index}`}
+                  d={shape.d}
                   fill={active ? "var(--accent)" : same ? "var(--secondary)" : "var(--card)"}
                   stroke={same ? "var(--accent)" : "var(--line)"}
-                  strokeWidth={active ? 0.16 : 0.06}
+                  strokeWidth={active ? 2.4 : 1.2}
+                  strokeLinejoin="round"
                   className="cursor-pointer"
-                  onClick={() => item && choose(block.code, item.kana)}
+                  onClick={() => item && choose(shape.code, item.kana)}
                 />
-                {showLabel ? (
-                  <text
-                    x={block.x + block.w / 2}
-                    y={block.y + block.h / 2}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fontSize={size}
-                    fill={active ? "var(--accent-fg)" : "var(--fg)"}
-                    className="pointer-events-none"
-                    style={{ fontFamily: "inherit" }}
-                  >
-                    {short}
-                  </text>
-                ) : null}
-              </g>
-            );
-          })}
+              );
+            })}
+          </g>
         </svg>
         {current ? (
           <button
