@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { monthDays, months, weekdays } from "@/lib/basics";
 import { copy } from "@/lib/copy";
+import { L } from "@/lib/content/types";
 import { readNumber } from "@/lib/numbers";
 import { speakJapanese } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
@@ -12,6 +13,13 @@ export const Route = createFileRoute("/basics/calendar")({
 });
 
 const weekHead = ["日", "月", "火", "水", "木", "金", "土"];
+
+const seasons = [
+  { jp: "春", kana: "はる", months: L("3–5月", "3–5月") },
+  { jp: "夏", kana: "なつ", months: L("6–8月", "6–8月") },
+  { jp: "秋", kana: "あき", months: L("9–11月", "9–11月") },
+  { jp: "冬", kana: "ふゆ", months: L("12–2月", "12–2月") },
+];
 
 function CalendarPage() {
   const locale = useProgress((state) => state.locale);
@@ -140,6 +148,29 @@ function CalendarPage() {
         ) : null}
         <p className="mt-3 text-sm text-muted-foreground">{copy.calendarDayNote[locale]}</p>
         <p className="mt-2 text-sm text-muted-foreground">{copy.calendarYearNote[locale]}</p>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-display text-2xl">{copy.calendarSeason[locale]}</h2>
+        <ul className="mt-3 grid max-w-lg grid-cols-2 gap-2 sm:grid-cols-4">
+          {seasons.map((item) => (
+            <li key={item.jp}>
+              <button
+                type="button"
+                onClick={() => speakJapanese(item.kana)}
+                className="press flex aspect-square w-full flex-col items-center justify-center rounded-lg border border-border bg-card text-center"
+              >
+                <span lang="ja" className="font-display text-3xl leading-none">
+                  {item.jp}
+                </span>
+                <span lang="ja" className="mt-2 text-xs text-muted-foreground">
+                  {item.kana}
+                </span>
+                <span className="text-xs text-muted-foreground">{item.months[locale]}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

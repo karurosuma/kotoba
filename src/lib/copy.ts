@@ -68,8 +68,8 @@ export const copy = {
   ),
   modBasicsTitle: t("基礎", "基礎"),
   modBasicsBody: t(
-    "五十音、暦、時刻、助数詞、色、方位、天気、今の都道府県。",
-    "五十音、日曆、時間、量詞、顏色、方位、天氣，以及現在的都道府縣。",
+    "五十音、暦、時刻、助数詞、色、方位、天気、祝日、今の都道府県。",
+    "五十音、日曆、時間、量詞、顏色、方位、天氣、節日，以及現在的都道府縣。",
   ),
   basicsTitle: t("基礎", "基礎"),
   basicsBody: t(
@@ -83,7 +83,7 @@ export const copy = {
     "這是現在使用的寫法。點字可以聽讀音。",
   ),
   basicsCalendar: t("暦", "日曆"),
-  basicsCalendarBody: t("月・日・曜日・年。", "月、日、星期和年。"),
+  basicsCalendarBody: t("月・日・曜日・年・四季。", "月、日、星期、年和四季。"),
   basicsCalendarLead: t(
     "一日は「ついたち」、二十日は「はつか」。年は数字を読んで「ねん」。",
     "一日讀「ついたち」，二十日讀「はつか」。年份先讀數字，再加「ねん」。",
@@ -122,7 +122,7 @@ export const copy = {
   countersPlaces: t("百・千・万・億・兆", "百、千、萬、億、兆"),
   countersWhich: t("いつ使うか", "什麼時候用"),
   basicsColors: t("色", "顏色"),
-  basicsColorsBody: t("赤、青、白、黒、黄色。", "紅、藍、白、黑、黃色。"),
+  basicsColorsBody: t("赤から、水色・金・桜色まで。", "從紅到淺藍、金和櫻粉。"),
   basicsColorsLead: t(
     "基本の色の名前です。押すと読み上げます。",
     "基本的顏色名稱。點一下可以聽讀音。",
@@ -140,6 +140,15 @@ export const copy = {
     "天空的樣子，以及身體的感覺。",
   ),
   weatherFeel: t("体感", "體感"),
+  calendarSeason: t("四季", "四季"),
+  basicsHolidays: t("日本の祝日", "日本節日"),
+  basicsHolidaysBody: t("今の祝日と、年中行事。", "現在的國定假日，以及一年裡的節日。"),
+  basicsHolidaysLead: t(
+    "2026年の国民の祝日と、よく出る年中行事です。日付が動くものは、何月第何月曜日かで書いてあります。",
+    "二〇二六年的國定假日，以及常見的年中行事。日期會移動的，寫的是第幾個星期一。",
+  ),
+  holidayNational: t("国民の祝日", "國定假日"),
+  holidaySeasonal: t("年中行事", "年中行事"),
   alsoRead: t("とも", "也讀"),
   kanaHiragana: t("ひらがな", "平假名"),
   kanaKatakana: t("カタカナ", "片假名"),

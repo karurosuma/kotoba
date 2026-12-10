@@ -19,11 +19,22 @@ const colors = [
   { jp: "紫", kana: "むらさき", zh: "紫", fill: "#6b4c8a" },
   { jp: "灰色", kana: "はいいろ", zh: "灰", fill: "#8a8680" },
   { jp: "ピンク", kana: "ピンク", zh: "粉紅", fill: "#e08aa4" },
+  { jp: "水色", kana: "みずいろ", zh: "淺藍", fill: "#7ec8e3" },
+  { jp: "紺", kana: "こん", zh: "藏青", fill: "#1e3a6e" },
+  { jp: "空色", kana: "そらいろ", zh: "天藍", fill: "#8ec6e6" },
+  { jp: "黄緑", kana: "きみどり", zh: "黃綠", fill: "#8fbf4a" },
+  { jp: "橙色", kana: "だいだいいろ", also: "オレンジ", zh: "橙", fill: "#e87a2e" },
+  { jp: "金色", kana: "きんいろ", zh: "金", fill: "#c6a15b" },
+  { jp: "銀色", kana: "ぎんいろ", zh: "銀", fill: "#c5c8cc" },
+  { jp: "桜色", kana: "さくらいろ", zh: "櫻粉", fill: "#f4c2d0" },
+  { jp: "ベージュ", kana: "ベージュ", zh: "米色", fill: "#d8c3a5" },
+  { jp: "朱色", kana: "しゅいろ", zh: "朱", fill: "#d84532" },
+  { jp: "クリーム色", kana: "クリーム色", zh: "奶油色", fill: "#f3e6c4" },
 ];
 
 const note = L(
-  "赤・青・白・黒・黄色は「〜い」で形容詞になります。緑・茶色・紫・灰色・ピンクは「の」をつけます。",
-  "赤、青、白、黑、黃色可以加「い」變成形容詞。綠、棕色、紫、灰色、粉紅色則加「の」。",
+  "赤・青・白・黒・黄色だけが「〜い」です。ほかの色は「の」をつけます。橙色はオレンジとも言います。",
+  "只有赤、青、白、黑、黃色可以加「い」。其他顏色加「の」。橙色也說オレンジ。",
 );
 
 function ColorsPage() {
@@ -50,8 +61,12 @@ function ColorsPage() {
                 </span>
                 <span lang="ja" className="mt-1 block text-sm text-muted-foreground">
                   {item.kana}
-                  {item.also ? ` · ${item.also}` : ""}
                 </span>
+                {item.also ? (
+                  <span lang="ja" className="block text-xs text-muted-foreground">
+                    {item.also}
+                  </span>
+                ) : null}
                 <span className="mt-1 block text-xs text-muted-foreground">{item.zh}</span>
               </span>
             </button>

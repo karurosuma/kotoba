@@ -18,6 +18,7 @@ import { Route as BasicsCalendarRouteImport } from './routes/basics/calendar'
 import { Route as BasicsColorsRouteImport } from './routes/basics/colors'
 import { Route as BasicsCountersRouteImport } from './routes/basics/counters'
 import { Route as BasicsDirectionsRouteImport } from './routes/basics/directions'
+import { Route as BasicsHolidaysRouteImport } from './routes/basics/holidays'
 import { Route as BasicsKanaRouteImport } from './routes/basics/kana'
 import { Route as BasicsPrefecturesRouteImport } from './routes/basics/prefectures'
 import { Route as BasicsTimeRouteImport } from './routes/basics/time'
@@ -79,6 +80,11 @@ const BasicsCountersRoute = BasicsCountersRouteImport.update({
 const BasicsDirectionsRoute = BasicsDirectionsRouteImport.update({
   id: '/basics/directions',
   path: '/basics/directions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsHolidaysRoute = BasicsHolidaysRouteImport.update({
+  id: '/basics/holidays',
+  path: '/basics/holidays',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicsKanaRoute = BasicsKanaRouteImport.update({
@@ -175,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/basics/colors': typeof BasicsColorsRoute
   '/basics/counters': typeof BasicsCountersRoute
   '/basics/directions': typeof BasicsDirectionsRoute
+  '/basics/holidays': typeof BasicsHolidaysRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/basics/colors': typeof BasicsColorsRoute
   '/basics/counters': typeof BasicsCountersRoute
   '/basics/directions': typeof BasicsDirectionsRoute
+  '/basics/holidays': typeof BasicsHolidaysRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/basics/colors': typeof BasicsColorsRoute
   '/basics/counters': typeof BasicsCountersRoute
   '/basics/directions': typeof BasicsDirectionsRoute
+  '/basics/holidays': typeof BasicsHolidaysRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
@@ -262,6 +271,7 @@ export interface FileRouteTypes {
     | '/basics/colors'
     | '/basics/counters'
     | '/basics/directions'
+    | '/basics/holidays'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/basics/colors'
     | '/basics/counters'
     | '/basics/directions'
+    | '/basics/holidays'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/basics/colors'
     | '/basics/counters'
     | '/basics/directions'
+    | '/basics/holidays'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   BasicsColorsRoute: typeof BasicsColorsRoute
   BasicsCountersRoute: typeof BasicsCountersRoute
   BasicsDirectionsRoute: typeof BasicsDirectionsRoute
+  BasicsHolidaysRoute: typeof BasicsHolidaysRoute
   BasicsKanaRoute: typeof BasicsKanaRoute
   BasicsPrefecturesRoute: typeof BasicsPrefecturesRoute
   BasicsTimeRoute: typeof BasicsTimeRoute
@@ -431,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/basics/directions'
       fullPath: '/basics/directions'
       preLoaderRoute: typeof BasicsDirectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/holidays': {
+      id: '/basics/holidays'
+      path: '/basics/holidays'
+      fullPath: '/basics/holidays'
+      preLoaderRoute: typeof BasicsHolidaysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/basics/kana': {
@@ -563,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   BasicsColorsRoute: BasicsColorsRoute,
   BasicsCountersRoute: BasicsCountersRoute,
   BasicsDirectionsRoute: BasicsDirectionsRoute,
+  BasicsHolidaysRoute: BasicsHolidaysRoute,
   BasicsKanaRoute: BasicsKanaRoute,
   BasicsPrefecturesRoute: BasicsPrefecturesRoute,
   BasicsTimeRoute: BasicsTimeRoute,
