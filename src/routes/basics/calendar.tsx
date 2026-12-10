@@ -91,9 +91,29 @@ function CalendarPage() {
                 )}
               >
                 <span className="font-display text-lg leading-none tabular-nums">{date}</span>
-                {(monthDays[date - 1]?.kana.length ?? 9) <= 4 ? (
-                  <span lang="ja" className="mt-1 text-center text-[10px] leading-none text-muted-foreground">
-                    {monthDays[date - 1]?.kana}
+                {(monthDays[date - 1]?.kana.length ?? 9) <= 4 || date === 14 || date === 24 ? (
+                  <span
+                    lang="ja"
+                    className={cn(
+                      "mt-0.5 text-center text-muted-foreground",
+                      date === 14 || date === 24 ? "text-[9px] leading-tight" : "text-[10px] leading-none",
+                    )}
+                  >
+                    {date === 14 ? (
+                      <>
+                        じゅう
+                        <br />
+                        よっか
+                      </>
+                    ) : date === 24 ? (
+                      <>
+                        にじゅう
+                        <br />
+                        よっか
+                      </>
+                    ) : (
+                      monthDays[date - 1]?.kana
+                    )}
                   </span>
                 ) : null}
               </button>
