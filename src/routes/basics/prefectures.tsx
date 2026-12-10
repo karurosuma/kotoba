@@ -56,9 +56,16 @@ function PrefecturesPage() {
                 <path
                   key={`${shape.code}-${index}`}
                   d={shape.d}
-                  fill={active ? "var(--accent)" : same ? "var(--secondary)" : "var(--card)"}
-                  stroke={same ? "var(--accent)" : "var(--line)"}
-                  strokeWidth={active ? 2.4 : 1.2}
+                  fill={
+                    active
+                      ? "var(--accent)"
+                      : same
+                        ? "color-mix(in oklab, var(--accent) 42%, var(--bg))"
+                        : "color-mix(in oklab, var(--fg) 16%, var(--bg))"
+                  }
+                  stroke="var(--fg)"
+                  strokeOpacity={active ? 0.9 : 0.35}
+                  strokeWidth={active ? 6 : 3.5}
                   strokeLinejoin="round"
                   className="cursor-pointer"
                   onClick={() => item && choose(shape.code, item.kana)}

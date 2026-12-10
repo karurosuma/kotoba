@@ -69,6 +69,7 @@ function KanaPage() {
               x="50"
               y="80"
               textAnchor="middle"
+              fill="currentColor"
               fontSize={glyph.length > 1 ? 40 : 72}
               style={{ fontFamily: "var(--font-display)" }}
             >
