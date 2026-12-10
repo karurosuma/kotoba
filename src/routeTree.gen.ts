@@ -15,10 +15,13 @@ import { Route as StudioRouteImport } from './routes/studio'
 import { Route as AssessIndexRouteImport } from './routes/assess/index'
 import { Route as BasicsIndexRouteImport } from './routes/basics/index'
 import { Route as BasicsCalendarRouteImport } from './routes/basics/calendar'
+import { Route as BasicsColorsRouteImport } from './routes/basics/colors'
 import { Route as BasicsCountersRouteImport } from './routes/basics/counters'
+import { Route as BasicsDirectionsRouteImport } from './routes/basics/directions'
 import { Route as BasicsKanaRouteImport } from './routes/basics/kana'
 import { Route as BasicsPrefecturesRouteImport } from './routes/basics/prefectures'
 import { Route as BasicsTimeRouteImport } from './routes/basics/time'
+import { Route as BasicsWeatherRouteImport } from './routes/basics/weather'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarPointIdRouteImport } from './routes/grammar/$pointId'
 import { Route as GrammarSentencesRouteImport } from './routes/grammar/sentences'
@@ -63,9 +66,19 @@ const BasicsCalendarRoute = BasicsCalendarRouteImport.update({
   path: '/basics/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BasicsColorsRoute = BasicsColorsRouteImport.update({
+  id: '/basics/colors',
+  path: '/basics/colors',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BasicsCountersRoute = BasicsCountersRouteImport.update({
   id: '/basics/counters',
   path: '/basics/counters',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsDirectionsRoute = BasicsDirectionsRouteImport.update({
+  id: '/basics/directions',
+  path: '/basics/directions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicsKanaRoute = BasicsKanaRouteImport.update({
@@ -81,6 +94,11 @@ const BasicsPrefecturesRoute = BasicsPrefecturesRouteImport.update({
 const BasicsTimeRoute = BasicsTimeRouteImport.update({
   id: '/basics/time',
   path: '/basics/time',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsWeatherRoute = BasicsWeatherRouteImport.update({
+  id: '/basics/weather',
+  path: '/basics/weather',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GrammarIndexRoute = GrammarIndexRouteImport.update({
@@ -154,10 +172,13 @@ export interface FileRoutesByFullPath {
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
   '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/colors': typeof BasicsColorsRoute
   '/basics/counters': typeof BasicsCountersRoute
+  '/basics/directions': typeof BasicsDirectionsRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
+  '/basics/weather': typeof BasicsWeatherRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
   '/particles/$particleId': typeof ParticlesParticleIdRoute
@@ -179,10 +200,13 @@ export interface FileRoutesByTo {
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
   '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/colors': typeof BasicsColorsRoute
   '/basics/counters': typeof BasicsCountersRoute
+  '/basics/directions': typeof BasicsDirectionsRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
+  '/basics/weather': typeof BasicsWeatherRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
   '/particles/$particleId': typeof ParticlesParticleIdRoute
@@ -205,10 +229,13 @@ export interface FileRoutesById {
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
   '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/colors': typeof BasicsColorsRoute
   '/basics/counters': typeof BasicsCountersRoute
+  '/basics/directions': typeof BasicsDirectionsRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
+  '/basics/weather': typeof BasicsWeatherRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
   '/particles/$particleId': typeof ParticlesParticleIdRoute
@@ -232,10 +259,13 @@ export interface FileRouteTypes {
     | '/progress'
     | '/studio'
     | '/basics/calendar'
+    | '/basics/colors'
     | '/basics/counters'
+    | '/basics/directions'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
+    | '/basics/weather'
     | '/grammar/$pointId'
     | '/grammar/sentences'
     | '/particles/$particleId'
@@ -257,10 +287,13 @@ export interface FileRouteTypes {
     | '/progress'
     | '/studio'
     | '/basics/calendar'
+    | '/basics/colors'
     | '/basics/counters'
+    | '/basics/directions'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
+    | '/basics/weather'
     | '/grammar/$pointId'
     | '/grammar/sentences'
     | '/particles/$particleId'
@@ -282,10 +315,13 @@ export interface FileRouteTypes {
     | '/progress'
     | '/studio'
     | '/basics/calendar'
+    | '/basics/colors'
     | '/basics/counters'
+    | '/basics/directions'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
+    | '/basics/weather'
     | '/grammar/$pointId'
     | '/grammar/sentences'
     | '/particles/$particleId'
@@ -308,10 +344,13 @@ export interface RootRouteChildren {
   ProgressRoute: typeof ProgressRoute
   StudioRoute: typeof StudioRoute
   BasicsCalendarRoute: typeof BasicsCalendarRoute
+  BasicsColorsRoute: typeof BasicsColorsRoute
   BasicsCountersRoute: typeof BasicsCountersRoute
+  BasicsDirectionsRoute: typeof BasicsDirectionsRoute
   BasicsKanaRoute: typeof BasicsKanaRoute
   BasicsPrefecturesRoute: typeof BasicsPrefecturesRoute
   BasicsTimeRoute: typeof BasicsTimeRoute
+  BasicsWeatherRoute: typeof BasicsWeatherRoute
   GrammarPointIdRoute: typeof GrammarPointIdRoute
   GrammarSentencesRoute: typeof GrammarSentencesRoute
   ParticlesParticleIdRoute: typeof ParticlesParticleIdRoute
@@ -373,11 +412,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BasicsCalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/basics/colors': {
+      id: '/basics/colors'
+      path: '/basics/colors'
+      fullPath: '/basics/colors'
+      preLoaderRoute: typeof BasicsColorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/basics/counters': {
       id: '/basics/counters'
       path: '/basics/counters'
       fullPath: '/basics/counters'
       preLoaderRoute: typeof BasicsCountersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/directions': {
+      id: '/basics/directions'
+      path: '/basics/directions'
+      fullPath: '/basics/directions'
+      preLoaderRoute: typeof BasicsDirectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/basics/kana': {
@@ -399,6 +452,13 @@ declare module '@tanstack/react-router' {
       path: '/basics/time'
       fullPath: '/basics/time'
       preLoaderRoute: typeof BasicsTimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/weather': {
+      id: '/basics/weather'
+      path: '/basics/weather'
+      fullPath: '/basics/weather'
+      preLoaderRoute: typeof BasicsWeatherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grammar/': {
@@ -500,10 +560,13 @@ const rootRouteChildren: RootRouteChildren = {
   ProgressRoute: ProgressRoute,
   StudioRoute: StudioRoute,
   BasicsCalendarRoute: BasicsCalendarRoute,
+  BasicsColorsRoute: BasicsColorsRoute,
   BasicsCountersRoute: BasicsCountersRoute,
+  BasicsDirectionsRoute: BasicsDirectionsRoute,
   BasicsKanaRoute: BasicsKanaRoute,
   BasicsPrefecturesRoute: BasicsPrefecturesRoute,
   BasicsTimeRoute: BasicsTimeRoute,
+  BasicsWeatherRoute: BasicsWeatherRoute,
   GrammarPointIdRoute: GrammarPointIdRoute,
   GrammarSentencesRoute: GrammarSentencesRoute,
   ParticlesParticleIdRoute: ParticlesParticleIdRoute,

@@ -2,7 +2,6 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { copy } from "@/lib/copy";
 import type { Localized } from "@/lib/content/types";
 import { L } from "@/lib/content/types";
-import { readNumber } from "@/lib/numbers";
 import { speakJapanese } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
 
@@ -24,10 +23,13 @@ const digits: { n: string; kana: string; alt?: string }[] = [
 ];
 
 const places = [
-  { n: 100, label: "百", note: L("三百はさんびゃく。六百はろっぴゃく。八百ははっぴゃく。", "三百讀さんびゃく。六百讀ろっぴゃく。八百讀はっぴゃく。") },
-  { n: 1000, label: "千", note: L("三千はさんぜん。八千ははっせん。", "三千讀さんぜん。八千讀はっせん。") },
-  { n: 10000, label: "万", note: L("一万はいちまん。十万はじゅうまん。", "一萬讀いちまん。十萬讀じゅうまん。") },
-  { n: 100000000, label: "億", note: L("一億はいちおく。", "一億讀いちおく。") },
+  { label: "百", kana: "ひゃく", note: L("三百はさんびゃく。六百はろっぴゃく。八百ははっぴゃく。", "三百讀さんびゃく。六百讀ろっぴゃく。八百讀はっぴゃく。") },
+  { label: "千", kana: "せん", note: L("三千はさんぜん。八千ははっせん。", "三千讀さんぜん。八千讀はっせん。") },
+  { label: "万", kana: "まん", note: L("カードは「まん」。一万はいちまん。十万はじゅうまん。", "卡片上是「まん」。一萬讀いちまん。十萬讀じゅうまん。") },
+  { label: "百万", kana: "ひゃくまん", note: L("百万はひゃくまん。百の万です。", "百萬讀ひゃくまん。是一百個萬。") },
+  { label: "千万", kana: "せんまん", note: L("千万はせんまん。千の万です。", "千萬讀せんまん。是一千個萬。") },
+  { label: "億", kana: "おく", note: L("カードは「おく」。一億はいちおく。", "卡片上是「おく」。一億讀いちおく。") },
+  { label: "兆", kana: "ちょう", note: L("一兆はいっちょう。", "一兆讀いっちょう。") },
 ];
 
 const columns: { title: string; when: Localized; rows: { jp: string; kana: string }[] }[] = [
@@ -59,6 +61,11 @@ const columns: { title: string; when: Localized; rows: { jp: string; kana: strin
       { jp: "四人", kana: "よにん" },
       { jp: "五人", kana: "ごにん" },
     ],
+  },
+  {
+    title: "個",
+    when: L("小さい物の一般的な数え方。一個はいっこ。いちこ、とは言いません。", "較小物品的一般數法。一個讀いっこ。不說いちこ。"),
+    rows: [{ jp: "一個", kana: "いっこ" }],
   },
   {
     title: "本",
@@ -131,32 +138,32 @@ function CountersPage() {
 
       <section className="mt-10">
         <h2 className="font-display text-2xl">{copy.countersPlaces[locale]}</h2>
-        <div className="mt-3 grid max-w-lg grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="mt-3 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
           {places.map((item) => (
             <button
-              key={item.n}
+              key={item.label}
               type="button"
-              onClick={() => speakJapanese(readNumber(item.n))}
+              onClick={() => speakJapanese(item.kana)}
               className="press flex aspect-square flex-col items-center justify-center rounded-lg border border-border bg-card px-2 text-center"
             >
-              <span lang="ja" className="font-display text-3xl leading-none">
+              <span lang="ja" className={item.label.length > 1 ? "font-display text-2xl leading-none" : "font-display text-3xl leading-none"}>
                 {item.label}
               </span>
               <span lang="ja" className="mt-2 text-xs text-muted-foreground">
-                {readNumber(item.n)}
+                {item.kana}
               </span>
             </button>
           ))}
         </div>
         <ul className="mt-3 max-w-xl space-y-1 text-sm text-muted-foreground">
           {places.map((item) => (
-            <li key={item.n}>{item.note[locale]}</li>
+            <li key={item.label}>{item.note[locale]}</li>
           ))}
         </ul>
       </section>
 
       <section className="mt-10">
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid gap-8 lg:grid-cols-4">
           {columns.map((column) => (
             <div key={column.title}>
               <h2 lang="ja" className="font-display text-2xl">
