@@ -40,7 +40,7 @@ function PrefecturesPage() {
       <h1 className="mt-4 font-display text-4xl font-medium">{copy.basicsPrefectures[locale]}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">{copy.basicsPrefecturesLead[locale]}</p>
 
-      <div className="mt-6 max-w-xl">
+      <div className="-mx-4 mt-6 md:-mx-8">
         <svg
           viewBox={`0 0 ${japanView.width} ${japanView.height}`}
           className="h-auto w-full"
@@ -71,7 +71,7 @@ function PrefecturesPage() {
           <button
             type="button"
             onClick={() => speakJapanese(current.kana)}
-            className="mt-3 flex w-full items-baseline justify-between gap-4 text-left"
+            className="mt-3 flex w-full items-baseline justify-between gap-4 px-4 text-left md:px-8"
           >
             <span>
               <span lang="ja" className="font-display text-3xl">
@@ -87,7 +87,7 @@ function PrefecturesPage() {
             </span>
           </button>
         ) : null}
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 px-4 text-xs text-muted-foreground md:px-8">
           {copy.mapNote[locale]} {copy.mapCredit[locale]}
         </p>
       </div>
