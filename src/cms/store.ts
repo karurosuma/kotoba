@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Locale, Localized } from "@/lib/content/types";
-import { blankCourse, courseById, courseCatalog, isCourseId, seedCourse, type Course } from "./model";
+import { blankCourse, courseById, courseCatalog, isCourseId, seedCourse, type Course, type CourseEntry } from "./model";
 import { useProgress } from "@/lib/store";
 
 export type StudioCourse = {
@@ -154,7 +154,34 @@ export const useCms = create<CmsState>()(
   ),
 );
 
-export function useCourse() {
+export function isKnownCourse(id: string) {
+  return (
+    courseCatalog.some((entry) => entry.id === id) ||
+    useCms.getState().courses.some((item) => item.id === id)
+  );
+}
+
+export function useStudyCatalog(): { id: string; title: Localized }[] {
+  const courses = useCms((state) => state.courses);
+  const hydrated = useCms((state) => state.hydrated);
+  const published = new Set(courseCatalog.map((entry) => entry.id));
+  const extras = hydrated ? courses.filter((item) => !published.has(item.id)) : [];
+  return [
+    ...courseCatalog.map((entry) => ({ id: entry.id, title: entry.title })),
+    ...extras.map((item) => ({ id: item.id, title: item.title })),
+  ];
+}
+
+export function useCourseEntry(): CourseEntry {
   const courseId = useProgress((state) => state.courseId);
-  return courseById(courseId).course;
+  const courses = useCms((state) => state.courses);
+  const published = courseCatalog.find((entry) => entry.id === courseId);
+  if (published) return published;
+  const local = courses.find((item) => item.id === courseId);
+  if (local) return { id: local.id, title: local.title, course: local.course };
+  return courseById(courseId);
+}
+
+export function useCourse() {
+  return useCourseEntry().course;
 }

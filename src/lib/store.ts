@@ -134,8 +134,7 @@ export const useProgress = create<ProgressState>()(
       setShowRomaji: (showRomaji) => set({ showRomaji }),
       setCourse: (id) =>
         set((state) => {
-          if (id === state.courseId) return state;
-          if (!courseCatalog.some((entry) => entry.id === id)) return state;
+          if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id) || id === state.courseId) return state;
           const books = { ...state.books, [state.courseId]: sliceOf(state) };
           const next = books[id] ?? emptySlice();
           return { courseId: id, books, ...next };

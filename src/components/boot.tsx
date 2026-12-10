@@ -18,11 +18,17 @@ export function AppBoot({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.resolve(useProgress.persist.rehydrate()).finally(() => {
+    void (async () => {
+      await Promise.resolve(useCms.persist.rehydrate());
+      const cmsLocale = useCms.getState().locale as string;
+      useCms.setState({ hydrated: true, locale: cmsLocale === "ja" ? "ja" : "zh" });
+      await Promise.resolve(useProgress.persist.rehydrate());
       const locale = useProgress.getState().locale as string;
       if (locale !== "ja" && locale !== "zh") useProgress.setState({ locale: "zh" });
       const state = useProgress.getState();
-      const known = courseCatalog.some((entry) => entry.id === state.courseId);
+      const studioIds = new Set(useCms.getState().courses.map((item) => item.id));
+      const known =
+        courseCatalog.some((entry) => entry.id === state.courseId) || studioIds.has(state.courseId);
       if (!state.courseId || !known) {
         const id = courseCatalog[0].id;
         const slice = {
@@ -45,11 +51,7 @@ export function AppBoot({ children }: { children: ReactNode }) {
         });
       }
       if (!cancelled) setReady(true);
-    });
-    void Promise.resolve(useCms.persist.rehydrate()).finally(() => {
-      const locale = useCms.getState().locale as string;
-      useCms.setState({ hydrated: true, locale: locale === "ja" ? "ja" : "zh" });
-    });
+    })();
     return () => {
       cancelled = true;
     };

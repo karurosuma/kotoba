@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { courseCatalog } from "@/cms/model";
+import { isKnownCourse } from "@/cms/store";
 import { useProgress } from "./store";
 
 const wordStat = z.object({
@@ -109,7 +109,7 @@ export function parseBackup(text: string): { ok: true; data: BackupFile } | { ok
 
 export function applyBackup(data: BackupFile) {
   const progress = data.progress;
-  const known = progress.courseId && courseCatalog.some((entry) => entry.id === progress.courseId);
+  const known = progress.courseId && isKnownCourse(progress.courseId);
   const courseId = known ? progress.courseId! : useProgress.getState().courseId;
   const slice = {
     words: progress.words,

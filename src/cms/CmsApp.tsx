@@ -17,6 +17,7 @@ import {
   type Course,
 } from "./model";
 import { activeCourse, useCms, type StudioCourse } from "./store";
+import { useProgress } from "@/lib/store";
 
 type View =
   | { name: "home" }
@@ -133,7 +134,7 @@ function Studio() {
               }}
             />
           </label>
-          <Link to="/" className={button}>
+          <Link to="/" className={button} onClick={() => useProgress.getState().setCourse(active.id)}>
             {cmsCopy.study[locale]}
           </Link>
         </div>

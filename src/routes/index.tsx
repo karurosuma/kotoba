@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { courseById } from "@/cms/model";
-import { useCourse } from "@/cms/store";
+import { useCourseEntry } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { percent, summarize } from "@/lib/review";
 import { useProgress } from "@/lib/store";
@@ -17,8 +16,9 @@ function Home() {
   const articlesDone = useProgress((state) => state.articlesDone);
   const xp = useProgress((state) => state.xp);
   const streak = useProgress((state) => state.streak);
-  const course = useCourse();
-  const courseTitle = courseById(useProgress((state) => state.courseId)).title[locale];
+  const entry = useCourseEntry();
+  const course = entry.course;
+  const courseTitle = entry.title[locale];
   const grammarPoints = course.grammar;
   const summary = summarize(stats, course.words);
   const nextGrammar = grammarPoints.find((point) => !grammarDone[point.id]);
