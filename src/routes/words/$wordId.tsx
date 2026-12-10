@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import type { WordForm } from "@/lib/content/types";
+import { adjectiveKind, verbVoice } from "@/lib/content/classify";
 import { masteryLevel, useProgress, type Grade } from "@/lib/store";
 import { Mastery, quietLinkClass } from "@/components/ui";
 
@@ -57,6 +58,8 @@ function WordPage() {
     );
   }
 
+  const adj = adjectiveKind(word);
+  const voice = verbVoice(word);
   const kind =
     word.verbClass === "godan"
       ? copy.godan[locale]
@@ -64,11 +67,19 @@ function WordPage() {
         ? copy.ichidan[locale]
         : word.verbClass === "irregular"
           ? copy.irregular[locale]
-          : word.adjKind === "i"
+          : adj === "i"
             ? copy.adjI[locale]
-            : word.adjKind === "na"
+            : adj === "na"
               ? copy.adjNa[locale]
               : null;
+  const voiceLabel =
+    voice === "intransitive"
+      ? copy.intransitive[locale]
+      : voice === "transitive"
+        ? copy.transitive[locale]
+        : voice === "both"
+          ? copy.bothVoice[locale]
+          : null;
 
   const grades: { id: Grade; label: string }[] = [
     { id: "again", label: copy.again[locale] },
@@ -92,6 +103,7 @@ function WordPage() {
       <p className="mt-2 text-xl">{word.meaning[locale]}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {kind ? <span className="text-sm text-muted-foreground">{kind}</span> : null}
+        {voiceLabel ? <span className="text-sm text-muted-foreground">{voiceLabel}</span> : null}
         <Mastery level={masteryLevel(stat)} />
         <button
           type="button"

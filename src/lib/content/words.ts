@@ -112,6 +112,7 @@ export const words: Word[] = [
     kana: "たべる",
     romaji: "taberu",
     meaning: L("食べる", "吃"),
+    transitivity: "transitive",
     verbClass: "ichidan",
     note: L(
       "可能形も受身形も「食べられる」です。形は同じで、意味で区別します。",
@@ -144,6 +145,7 @@ export const words: Word[] = [
     kana: "のむ",
     romaji: "nomu",
     meaning: L("飲む", "喝"),
+    transitivity: "transitive",
     verbClass: "godan",
     note: L(
       "使役受身の「飲ませられる」は、会話では「飲まされる」とも言います。",
@@ -176,6 +178,7 @@ export const words: Word[] = [
     kana: "いく",
     romaji: "iku",
     meaning: L("行く", "去"),
+    transitivity: "intransitive",
     verbClass: "godan",
     note: L(
       "て形は「行って」です。「行いて」ではありません。",
@@ -208,6 +211,7 @@ export const words: Word[] = [
     kana: "くる",
     romaji: "kuru",
     meaning: L("来る", "來"),
+    transitivity: "intransitive",
     verbClass: "irregular",
     note: L(
       "「来る」は不規則です。可能形と受身形はどちらも来られる。使役は来させる、被役は来させられる、禁止は来るな。",
@@ -240,6 +244,7 @@ export const words: Word[] = [
     kana: "みる",
     romaji: "miru",
     meaning: L("見る", "看"),
+    transitivity: "transitive",
     verbClass: "ichidan",
     note: L(
       "一段動詞の可能形と受身形は同じ「見られる」です。",
@@ -272,6 +277,7 @@ export const words: Word[] = [
     kana: "かく",
     romaji: "kaku",
     meaning: L("書く", "寫"),
+    transitivity: "transitive",
     verbClass: "godan",
     forms: [
       { id: "dictionary", jp: "書く", kana: "かく" },
@@ -300,6 +306,7 @@ export const words: Word[] = [
     kana: "かう",
     romaji: "kau",
     meaning: L("買う", "買"),
+    transitivity: "transitive",
     verbClass: "godan",
     forms: [
       { id: "dictionary", jp: "買う", kana: "かう" },
@@ -328,6 +335,7 @@ export const words: Word[] = [
     kana: "べんきょうする",
     romaji: "benkyou suru",
     meaning: L("勉強する", "學習"),
+    transitivity: "transitive",
     verbClass: "irregular",
     note: L(
       "可能形は「勉強できる」。受身は勉強される、使役は勉強させる、禁止は勉強するな、被役は勉強させられる。",

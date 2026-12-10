@@ -58,6 +58,14 @@ function WordsPage() {
           </Link>
         }
       />
+      <div className="mb-6 flex flex-wrap gap-x-4 gap-y-2">
+        <Link to="/words/identify" search={{ kind: "adjective" }} className="text-sm text-muted-foreground">
+          {copy.identifyAdj[locale]}
+        </Link>
+        <Link to="/words/identify" search={{ kind: "verb" }} className="text-sm text-muted-foreground">
+          {copy.identifyVerb[locale]}
+        </Link>
+      </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="sr-only" htmlFor="word-search">
           {copy.searchPlaceholder[locale]}

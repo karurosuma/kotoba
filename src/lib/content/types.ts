@@ -89,6 +89,7 @@ export type Word = {
   note?: Localized;
   forms?: WordForm[];
   verbClass?: "godan" | "ichidan" | "irregular";
+  transitivity?: "intransitive" | "transitive" | "both";
   adjKind?: "i" | "na";
   examples: Example[];
 };

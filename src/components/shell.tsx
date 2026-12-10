@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Moon, Sun, Monitor, Type } from "lucide-react";
+import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Library, Moon, Sun, Monitor, Type } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useStudyCatalog } from "@/cms/store";
 import { copy } from "@/lib/copy";
@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/content/types";
 
 const links = [
   { to: "/", label: "navHome", icon: Home },
+  { to: "/basics", label: "navBasics", icon: Library },
   { to: "/words", label: "navWords", icon: BookOpen },
   { to: "/grammar", label: "navGrammar", icon: Languages },
   { to: "/particles", label: "navParticles", icon: Type },
@@ -200,7 +201,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background md:hidden">
         <ul
-          className="grid grid-cols-6"
+          className="grid grid-cols-7"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           {links.map((item) => {

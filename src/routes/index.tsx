@@ -90,34 +90,40 @@ function Home() {
       <ol className="mt-3 divide-y divide-border border-y border-border">
         <Module
           index="01"
+          href="/basics"
+          title={copy.modBasicsTitle[locale]}
+          body={copy.modBasicsBody[locale]}
+        />
+        <Module
+          index="02"
           href="/words"
           title={copy.modWordsTitle[locale]}
           body={copy.modWordsBody[locale]}
           meta={`${summary.seen} / ${summary.seen + summary.fresh}`}
         />
         <Module
-          index="02"
+          index="03"
           href="/grammar"
           title={copy.modGrammarTitle[locale]}
           body={copy.modGrammarBody[locale]}
           meta={`${grammarPoints.filter((point) => grammarDone[point.id]).length} / ${grammarPoints.length}`}
         />
         <Module
-          index="03"
+          index="04"
           href="/particles"
           title={copy.modParticlesTitle[locale]}
           body={copy.modParticlesBody[locale]}
           meta={`${course.particles.filter((item) => particlesDone[item.id]).length} / ${course.particles.length}`}
         />
         <Module
-          index="04"
+          index="05"
           href="/reading"
           title={copy.modReadingTitle[locale]}
           body={copy.modReadingBody[locale]}
           meta={`${course.articles.filter((item) => articlesDone[item.id]).length} / ${course.articles.length}`}
         />
         <Module
-          index="05"
+          index="06"
           href="/assess"
           title={copy.modAssessTitle[locale]}
           body={copy.modAssessBody[locale]}
@@ -136,7 +142,7 @@ function Module({
   meta,
 }: {
   index: string;
-  href: "/words" | "/grammar" | "/particles" | "/reading" | "/assess";
+  href: "/basics" | "/words" | "/grammar" | "/particles" | "/reading" | "/assess";
   title: string;
   body: string;
   meta?: string;

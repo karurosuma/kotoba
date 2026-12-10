@@ -339,7 +339,8 @@
               "zh": "請慢慢吃。"
             }
           }
-        ]
+        ],
+        "transitivity": "transitive"
       },
       {
         "id": "nomu",
@@ -440,7 +441,8 @@
               "zh": "還沒喝。"
             }
           }
-        ]
+        ],
+        "transitivity": "transitive"
       },
       {
         "id": "iku",
@@ -541,7 +543,8 @@
               "zh": "請去車站。"
             }
           }
-        ]
+        ],
+        "transitivity": "intransitive"
       },
       {
         "id": "kuru",
@@ -642,7 +645,8 @@
               "zh": "請到這裡來。"
             }
           }
-        ]
+        ],
+        "transitivity": "intransitive"
       },
       {
         "id": "miru",
@@ -743,7 +747,8 @@
               "zh": "請看這隻貓。"
             }
           }
-        ]
+        ],
+        "transitivity": "transitive"
       },
       {
         "id": "kaku",
@@ -840,7 +845,8 @@
               "zh": "請寫在這裡。"
             }
           }
-        ]
+        ],
+        "transitivity": "transitive"
       },
       {
         "id": "kau",
@@ -937,7 +943,8 @@
               "zh": "請買水。"
             }
           }
-        ]
+        ],
+        "transitivity": "transitive"
       },
       {
         "id": "benkyou",
@@ -1038,7 +1045,8 @@
               "zh": "我學習日語。"
             }
           }
-        ]
+        ],
+        "transitivity": "transitive"
       },
       {
         "id": "takai",

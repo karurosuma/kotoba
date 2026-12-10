@@ -13,6 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as AssessIndexRouteImport } from './routes/assess/index'
+import { Route as BasicsIndexRouteImport } from './routes/basics/index'
+import { Route as BasicsCalendarRouteImport } from './routes/basics/calendar'
+import { Route as BasicsKanaRouteImport } from './routes/basics/kana'
+import { Route as BasicsPrefecturesRouteImport } from './routes/basics/prefectures'
+import { Route as BasicsTimeRouteImport } from './routes/basics/time'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarPointIdRouteImport } from './routes/grammar/$pointId'
 import { Route as GrammarSentencesRouteImport } from './routes/grammar/sentences'
@@ -23,6 +28,7 @@ import { Route as ReadingArticleIdRouteImport } from './routes/reading/$articleI
 import { Route as WordsIndexRouteImport } from './routes/words/index'
 import { Route as WordsWordIdRouteImport } from './routes/words/$wordId'
 import { Route as WordsDrillRouteImport } from './routes/words/drill'
+import { Route as WordsIdentifyRouteImport } from './routes/words/identify'
 import { Route as AssessAAssignmentIdRouteImport } from './routes/assess/a/$assignmentId'
 import { Route as AssessEExamIdRouteImport } from './routes/assess/e/$examId'
 
@@ -44,6 +50,31 @@ const StudioRoute = StudioRouteImport.update({
 const AssessIndexRoute = AssessIndexRouteImport.update({
   id: '/assess/',
   path: '/assess/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsIndexRoute = BasicsIndexRouteImport.update({
+  id: '/basics/',
+  path: '/basics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsCalendarRoute = BasicsCalendarRouteImport.update({
+  id: '/basics/calendar',
+  path: '/basics/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsKanaRoute = BasicsKanaRouteImport.update({
+  id: '/basics/kana',
+  path: '/basics/kana',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsPrefecturesRoute = BasicsPrefecturesRouteImport.update({
+  id: '/basics/prefectures',
+  path: '/basics/prefectures',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsTimeRoute = BasicsTimeRouteImport.update({
+  id: '/basics/time',
+  path: '/basics/time',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GrammarIndexRoute = GrammarIndexRouteImport.update({
@@ -96,6 +127,11 @@ const WordsDrillRoute = WordsDrillRouteImport.update({
   path: '/words/drill',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WordsIdentifyRoute = WordsIdentifyRouteImport.update({
+  id: '/words/identify',
+  path: '/words/identify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssessAAssignmentIdRoute = AssessAAssignmentIdRouteImport.update({
   id: '/assess/a/$assignmentId',
   path: '/assess/a/$assignmentId',
@@ -111,13 +147,19 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
+  '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/kana': typeof BasicsKanaRoute
+  '/basics/prefectures': typeof BasicsPrefecturesRoute
+  '/basics/time': typeof BasicsTimeRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
   '/particles/$particleId': typeof ParticlesParticleIdRoute
   '/reading/$articleId': typeof ReadingArticleIdRoute
   '/words/$wordId': typeof WordsWordIdRoute
   '/words/drill': typeof WordsDrillRoute
+  '/words/identify': typeof WordsIdentifyRoute
   '/assess/': typeof AssessIndexRoute
+  '/basics/': typeof BasicsIndexRoute
   '/grammar/': typeof GrammarIndexRoute
   '/particles/': typeof ParticlesIndexRoute
   '/reading/': typeof ReadingIndexRoute
@@ -129,13 +171,19 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
+  '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/kana': typeof BasicsKanaRoute
+  '/basics/prefectures': typeof BasicsPrefecturesRoute
+  '/basics/time': typeof BasicsTimeRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
   '/particles/$particleId': typeof ParticlesParticleIdRoute
   '/reading/$articleId': typeof ReadingArticleIdRoute
   '/words/$wordId': typeof WordsWordIdRoute
   '/words/drill': typeof WordsDrillRoute
+  '/words/identify': typeof WordsIdentifyRoute
   '/assess': typeof AssessIndexRoute
+  '/basics': typeof BasicsIndexRoute
   '/grammar': typeof GrammarIndexRoute
   '/particles': typeof ParticlesIndexRoute
   '/reading': typeof ReadingIndexRoute
@@ -148,13 +196,19 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
+  '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/kana': typeof BasicsKanaRoute
+  '/basics/prefectures': typeof BasicsPrefecturesRoute
+  '/basics/time': typeof BasicsTimeRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
   '/particles/$particleId': typeof ParticlesParticleIdRoute
   '/reading/$articleId': typeof ReadingArticleIdRoute
   '/words/$wordId': typeof WordsWordIdRoute
   '/words/drill': typeof WordsDrillRoute
+  '/words/identify': typeof WordsIdentifyRoute
   '/assess/': typeof AssessIndexRoute
+  '/basics/': typeof BasicsIndexRoute
   '/grammar/': typeof GrammarIndexRoute
   '/particles/': typeof ParticlesIndexRoute
   '/reading/': typeof ReadingIndexRoute
@@ -168,13 +222,19 @@ export interface FileRouteTypes {
     | '/'
     | '/progress'
     | '/studio'
+    | '/basics/calendar'
+    | '/basics/kana'
+    | '/basics/prefectures'
+    | '/basics/time'
     | '/grammar/$pointId'
     | '/grammar/sentences'
     | '/particles/$particleId'
     | '/reading/$articleId'
     | '/words/$wordId'
     | '/words/drill'
+    | '/words/identify'
     | '/assess/'
+    | '/basics/'
     | '/grammar/'
     | '/particles/'
     | '/reading/'
@@ -186,13 +246,19 @@ export interface FileRouteTypes {
     | '/'
     | '/progress'
     | '/studio'
+    | '/basics/calendar'
+    | '/basics/kana'
+    | '/basics/prefectures'
+    | '/basics/time'
     | '/grammar/$pointId'
     | '/grammar/sentences'
     | '/particles/$particleId'
     | '/reading/$articleId'
     | '/words/$wordId'
     | '/words/drill'
+    | '/words/identify'
     | '/assess'
+    | '/basics'
     | '/grammar'
     | '/particles'
     | '/reading'
@@ -204,13 +270,19 @@ export interface FileRouteTypes {
     | '/'
     | '/progress'
     | '/studio'
+    | '/basics/calendar'
+    | '/basics/kana'
+    | '/basics/prefectures'
+    | '/basics/time'
     | '/grammar/$pointId'
     | '/grammar/sentences'
     | '/particles/$particleId'
     | '/reading/$articleId'
     | '/words/$wordId'
     | '/words/drill'
+    | '/words/identify'
     | '/assess/'
+    | '/basics/'
     | '/grammar/'
     | '/particles/'
     | '/reading/'
@@ -223,13 +295,19 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProgressRoute: typeof ProgressRoute
   StudioRoute: typeof StudioRoute
+  BasicsCalendarRoute: typeof BasicsCalendarRoute
+  BasicsKanaRoute: typeof BasicsKanaRoute
+  BasicsPrefecturesRoute: typeof BasicsPrefecturesRoute
+  BasicsTimeRoute: typeof BasicsTimeRoute
   GrammarPointIdRoute: typeof GrammarPointIdRoute
   GrammarSentencesRoute: typeof GrammarSentencesRoute
   ParticlesParticleIdRoute: typeof ParticlesParticleIdRoute
   ReadingArticleIdRoute: typeof ReadingArticleIdRoute
   WordsWordIdRoute: typeof WordsWordIdRoute
   WordsDrillRoute: typeof WordsDrillRoute
+  WordsIdentifyRoute: typeof WordsIdentifyRoute
   AssessIndexRoute: typeof AssessIndexRoute
+  BasicsIndexRoute: typeof BasicsIndexRoute
   GrammarIndexRoute: typeof GrammarIndexRoute
   ParticlesIndexRoute: typeof ParticlesIndexRoute
   ReadingIndexRoute: typeof ReadingIndexRoute
@@ -266,6 +344,41 @@ declare module '@tanstack/react-router' {
       path: '/assess'
       fullPath: '/assess/'
       preLoaderRoute: typeof AssessIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/': {
+      id: '/basics/'
+      path: '/basics'
+      fullPath: '/basics/'
+      preLoaderRoute: typeof BasicsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/calendar': {
+      id: '/basics/calendar'
+      path: '/basics/calendar'
+      fullPath: '/basics/calendar'
+      preLoaderRoute: typeof BasicsCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/kana': {
+      id: '/basics/kana'
+      path: '/basics/kana'
+      fullPath: '/basics/kana'
+      preLoaderRoute: typeof BasicsKanaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/prefectures': {
+      id: '/basics/prefectures'
+      path: '/basics/prefectures'
+      fullPath: '/basics/prefectures'
+      preLoaderRoute: typeof BasicsPrefecturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/time': {
+      id: '/basics/time'
+      path: '/basics/time'
+      fullPath: '/basics/time'
+      preLoaderRoute: typeof BasicsTimeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grammar/': {
@@ -338,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WordsDrillRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/words/identify': {
+      id: '/words/identify'
+      path: '/words/identify'
+      fullPath: '/words/identify'
+      preLoaderRoute: typeof WordsIdentifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assess/a/$assignmentId': {
       id: '/assess/a/$assignmentId'
       path: '/assess/a/$assignmentId'
@@ -359,13 +479,19 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProgressRoute: ProgressRoute,
   StudioRoute: StudioRoute,
+  BasicsCalendarRoute: BasicsCalendarRoute,
+  BasicsKanaRoute: BasicsKanaRoute,
+  BasicsPrefecturesRoute: BasicsPrefecturesRoute,
+  BasicsTimeRoute: BasicsTimeRoute,
   GrammarPointIdRoute: GrammarPointIdRoute,
   GrammarSentencesRoute: GrammarSentencesRoute,
   ParticlesParticleIdRoute: ParticlesParticleIdRoute,
   ReadingArticleIdRoute: ReadingArticleIdRoute,
   WordsWordIdRoute: WordsWordIdRoute,
   WordsDrillRoute: WordsDrillRoute,
+  WordsIdentifyRoute: WordsIdentifyRoute,
   AssessIndexRoute: AssessIndexRoute,
+  BasicsIndexRoute: BasicsIndexRoute,
   GrammarIndexRoute: GrammarIndexRoute,
   ParticlesIndexRoute: ParticlesIndexRoute,
   ReadingIndexRoute: ReadingIndexRoute,

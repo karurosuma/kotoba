@@ -47,6 +47,7 @@ const word = z.object({
   note: localized.optional(),
   forms: z.array(form).max(20).optional(),
   verbClass: z.enum(["godan", "ichidan", "irregular"]).optional(),
+  transitivity: z.enum(["intransitive", "transitive", "both"]).optional(),
   adjKind: z.enum(["i", "na"]).optional(),
   examples: z.array(example).max(8),
 });

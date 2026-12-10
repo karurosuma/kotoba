@@ -621,6 +621,28 @@ function WordEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone
             </select>
           </label>
         ) : null}
+        {draft.pos === "verb" ? (
+          <label className="block text-sm">
+            <span className="text-muted-foreground">{cmsCopy.transitivity[locale]}</span>
+            <select
+              className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3 text-sm"
+              value={draft.transitivity ?? ""}
+              onChange={(event) => {
+                const value = event.target.value;
+                setDraft({
+                  ...draft,
+                  transitivity:
+                    value === "intransitive" || value === "transitive" || value === "both" ? value : undefined,
+                });
+              }}
+            >
+              <option value="">—</option>
+              <option value="intransitive">自動詞</option>
+              <option value="transitive">他動詞</option>
+              <option value="both">自他</option>
+            </select>
+          </label>
+        ) : null}
         {draft.pos === "adjective" ? (
           <label className="block text-sm">
             <span className="text-muted-foreground">{cmsCopy.classLabel[locale]}</span>

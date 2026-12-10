@@ -88,6 +88,7 @@ export const cmsCopy = {
   reading: t("読み", "讀音"),
   romaji: t("ローマ字", "羅馬字"),
   classLabel: t("種類", "類型"),
+  transitivity: t("自他", "自他"),
   noun: t("名詞", "名詞"),
   verb: t("動詞", "動詞"),
   adjective: t("形容詞", "形容詞"),
