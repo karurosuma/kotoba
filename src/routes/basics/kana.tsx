@@ -62,12 +62,20 @@ function KanaPage() {
       </Link>
       <h1 className="mt-4 font-display text-4xl font-medium">{copy.basicsKana[locale]}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">{copy.basicsKanaLead[locale]}</p>
-      <div className="sticky top-0 z-10 -mx-4 mt-6 border-y border-border bg-background px-4 py-5 md:-mx-8 md:px-8">
-        <button type="button" onClick={() => speakJapanese(picked.hira)} className="flex items-end gap-4 text-left">
-          <span lang="ja" className="font-display text-8xl leading-none">
-            {glyph}
-          </span>
-          <span className="pb-2 text-lg text-muted-foreground">{picked.romaji}</span>
+      <div className="-mx-4 mt-6 border-y border-border bg-background px-4 py-6 md:-mx-8 md:px-8">
+        <button type="button" onClick={() => speakJapanese(picked.hira)} className="block w-full text-center">
+          <svg viewBox="0 0 100 100" overflow="hidden" className="block w-full" role="img" aria-label={glyph}>
+            <text
+              x="50"
+              y="80"
+              textAnchor="middle"
+              fontSize={glyph.length > 1 ? 40 : 72}
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              {glyph}
+            </text>
+          </svg>
+          <span className="mt-2 block text-lg text-muted-foreground">{picked.romaji}</span>
         </button>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
