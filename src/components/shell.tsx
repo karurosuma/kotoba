@@ -31,7 +31,7 @@ function useOnline() {
   return online;
 }
 
-function CourseSelect() {
+function CourseSelect({ className }: { className?: string }) {
   const locale = useProgress((state) => state.locale);
   const courseId = useProgress((state) => state.courseId);
   const setCourse = useProgress((state) => state.setCourse);
@@ -43,7 +43,10 @@ function CourseSelect() {
       aria-label={copy.courses[locale]}
       value={selected}
       onChange={(event) => setCourse(event.target.value)}
-      className="h-11 max-w-44 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className={cn(
+        "h-11 min-w-0 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        className,
+      )}
     >
       {options.map((entry) => (
         <option key={entry.id} value={entry.id}>
@@ -166,10 +169,12 @@ export function Shell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <NavLinks />
-          <div className="mt-auto flex items-center gap-2 px-1 pt-6">
-            <CourseSelect />
-            <LocaleSelect />
-            <ThemeButton />
+          <div className="mt-auto grid gap-2 px-1 pt-6">
+            <CourseSelect className="w-full" />
+            <div className="flex items-center gap-2">
+              <LocaleSelect />
+              <ThemeButton />
+            </div>
           </div>
         </aside>
         <div className="min-w-0">
@@ -177,8 +182,8 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link to="/" className="font-display text-2xl leading-none">
               {copy.brandMark[locale]}
             </Link>
-            <div className="flex items-center gap-2">
-              <CourseSelect />
+            <div className="flex min-w-0 items-center gap-2">
+              <CourseSelect className="w-28" />
               <LocaleSelect />
               <ThemeButton />
             </div>
