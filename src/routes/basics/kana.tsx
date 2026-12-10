@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { KanaWriter } from "@/components/kana-writer";
 import { dakuten, gojuon, tsuAndN, yoon, type Kana } from "@/lib/basics";
 import { copy } from "@/lib/copy";
 import { speakJapanese } from "@/lib/speak";
@@ -48,10 +49,17 @@ function KanaPage() {
   const [kata, setKata] = useState(false);
   const [romaji, setRomaji] = useState(false);
   const [picked, setPicked] = useState<Kana>(gojuon[0]?.[0] ?? tsuAndN);
+  const [run, setRun] = useState(0);
 
   function pick(kana: Kana) {
     setPicked(kana);
+    setRun((value) => value + 1);
     speakJapanese(kana.hira);
+  }
+
+  function replay() {
+    setRun((value) => value + 1);
+    speakJapanese(picked.hira);
   }
 
   const glyph = kata ? picked.kata : picked.hira;
@@ -63,21 +71,15 @@ function KanaPage() {
       <h1 className="mt-4 font-display text-4xl font-medium">{copy.basicsKana[locale]}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">{copy.basicsKanaLead[locale]}</p>
       <div className="-mx-4 mt-6 border-y border-border bg-background px-4 py-6 md:-mx-8 md:px-8">
-        <button type="button" onClick={() => speakJapanese(picked.hira)} className="block w-full text-center">
-          <svg viewBox="0 0 100 100" overflow="hidden" className="block w-full" role="img" aria-label={glyph}>
-            <text
-              x="50"
-              y="80"
-              textAnchor="middle"
-              fill="currentColor"
-              fontSize={glyph.length > 1 ? 40 : 72}
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              {glyph}
-            </text>
-          </svg>
-          <span className="mt-2 block text-lg text-muted-foreground">{picked.romaji}</span>
+        <button type="button" onClick={replay} className="mx-auto block w-full max-w-[min(100%,62vh)] text-center" aria-label={glyph}>
+          <KanaWriter glyph={glyph} run={run} />
+          <span className="mt-3 block text-lg text-muted-foreground">{picked.romaji}</span>
         </button>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          <a href="https://kanjivg.tagaini.net" className="underline decoration-border underline-offset-2">
+            KanjiVG
+          </a>
+        </p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
