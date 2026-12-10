@@ -1,35 +1,38 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { monthDays, months, weekdays, years, type Reading } from "@/lib/basics";
+import { useState } from "react";
+import { monthDays, months, weekdays } from "@/lib/basics";
 import { copy } from "@/lib/copy";
+import { readNumber } from "@/lib/numbers";
 import { speakJapanese } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
+import { cn } from "@/lib/cn";
 
 export const Route = createFileRoute("/basics/calendar")({
   component: CalendarPage,
 });
 
-function Rows({ items, locale }: { items: Reading[]; locale: "ja" | "zh" }) {
-  return (
-    <ul className="mt-3 divide-y divide-border border-y border-border">
-      {items.map((item) => (
-        <li key={item.jp} className="flex items-baseline justify-between gap-4 py-3">
-          <button type="button" onClick={() => speakJapanese(item.kana)} className="text-left">
-            <span lang="ja" className="font-display text-2xl">
-              {item.jp}
-            </span>
-            <span lang="ja" className="mt-1 block text-sm text-muted-foreground">
-              {item.kana}
-            </span>
-          </button>
-          <span className="text-right text-sm text-muted-foreground">{item.gloss[locale]}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const weekHead = ["日", "月", "火", "水", "木", "金", "土"];
 
 function CalendarPage() {
   const locale = useProgress((state) => state.locale);
+  const [cursor, setCursor] = useState({ year: 2026, month: 11 });
+  const [day, setDay] = useState(10);
+  const { year, month } = cursor;
+  const first = new Date(year, month, 1).getDay();
+  const count = new Date(year, month + 1, 0).getDate();
+  const cells: (number | null)[] = Array.from({ length: first }, () => null);
+  for (let date = 1; date <= count; date += 1) cells.push(date);
+  while (cells.length % 7 !== 0) cells.push(null);
+  const selected = Math.min(day, count);
+  const reading = monthDays[selected - 1];
+  const weekday = weekdays[new Date(year, month, selected).getDay()] ?? weekdays[0];
+  const yearKana = `${readNumber(year, true)}ねん`;
+
+  function shift(delta: number) {
+    const next = new Date(year, month + delta, 1);
+    setCursor({ year: next.getFullYear(), month: next.getMonth() });
+  }
+
   return (
     <div>
       <Link to="/basics" className="text-sm text-muted-foreground">
@@ -38,23 +41,85 @@ function CalendarPage() {
       <h1 className="mt-4 font-display text-4xl font-medium">{copy.basicsCalendar[locale]}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">{copy.basicsCalendarLead[locale]}</p>
 
-      <section className="mt-10">
-        <h2 className="font-display text-2xl">{copy.calendarMonth[locale]}</h2>
-        <Rows items={months} locale={locale} />
-      </section>
-      <section className="mt-10">
-        <h2 className="font-display text-2xl">{copy.calendarDay[locale]}</h2>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{copy.calendarDayNote[locale]}</p>
-        <Rows items={monthDays} locale={locale} />
-      </section>
-      <section className="mt-10">
-        <h2 className="font-display text-2xl">{copy.calendarWeek[locale]}</h2>
-        <Rows items={weekdays} locale={locale} />
-      </section>
-      <section className="mt-10">
-        <h2 className="font-display text-2xl">{copy.calendarYear[locale]}</h2>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{copy.calendarYearNote[locale]}</p>
-        <Rows items={years} locale={locale} />
+      <section className="mt-8 max-w-lg">
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" onClick={() => shift(-1)} className="press size-11 rounded-full border border-border" aria-label={copy.back[locale]}>
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={() => speakJapanese(`${months[month]?.kana ?? ""} ${yearKana}`)}
+            className="text-center"
+          >
+            <span lang="ja" className="block font-display text-3xl">
+              {months[month]?.jp}
+            </span>
+            <span lang="ja" className="mt-1 block text-sm text-muted-foreground">
+              {months[month]?.kana}
+            </span>
+            <span lang="ja" className="mt-1 block text-sm text-muted-foreground">
+              {year}年 · {yearKana}
+            </span>
+          </button>
+          <button type="button" onClick={() => shift(1)} className="press size-11 rounded-full border border-border" aria-label={copy.identifyNext[locale]}>
+            ›
+          </button>
+        </div>
+
+        <div className="mt-6 grid grid-cols-7 gap-1.5">
+          {weekHead.map((label, index) => (
+            <div key={label} className="pb-1 text-center text-xs text-muted-foreground">
+              <span lang="ja">{label}</span>
+              <span lang="ja" className="mt-0.5 block text-[10px]">
+                {weekdays[index]?.kana.replace("ようび", "")}
+              </span>
+            </div>
+          ))}
+          {cells.map((date, index) =>
+            date ? (
+              <button
+                key={`${year}-${month}-${date}`}
+                type="button"
+                onClick={() => {
+                  setDay(date);
+                  const item = monthDays[date - 1];
+                  if (item) speakJapanese(item.kana);
+                }}
+                className={cn(
+                  "press flex aspect-square flex-col items-center justify-center overflow-hidden rounded-lg border px-0.5",
+                  date === selected ? "border-accent bg-secondary" : "border-border bg-card",
+                )}
+              >
+                <span className="font-display text-lg leading-none tabular-nums">{date}</span>
+                {(monthDays[date - 1]?.kana.length ?? 9) <= 4 ? (
+                  <span lang="ja" className="mt-1 text-center text-[10px] leading-none text-muted-foreground">
+                    {monthDays[date - 1]?.kana}
+                  </span>
+                ) : null}
+              </button>
+            ) : (
+              <span key={`empty-${index}`} className="aspect-square" />
+            ),
+          )}
+        </div>
+
+        {reading ? (
+          <button
+            type="button"
+            onClick={() => speakJapanese(`${reading.kana} ${weekday.kana}`)}
+            className="mt-6 w-full rounded-xl border border-border bg-card px-4 py-4 text-left"
+          >
+            <span lang="ja" className="font-display text-3xl">
+              {reading.jp}
+            </span>
+            <span lang="ja" className="mt-1 block text-muted-foreground">
+              {reading.kana} · {weekday.jp} {weekday.kana}
+            </span>
+            <span className="mt-2 block text-sm text-muted-foreground">{reading.gloss[locale]}</span>
+          </button>
+        ) : null}
+        <p className="mt-3 text-sm text-muted-foreground">{copy.calendarDayNote[locale]}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{copy.calendarYearNote[locale]}</p>
       </section>
     </div>
   );

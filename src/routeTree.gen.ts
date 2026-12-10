@@ -15,6 +15,7 @@ import { Route as StudioRouteImport } from './routes/studio'
 import { Route as AssessIndexRouteImport } from './routes/assess/index'
 import { Route as BasicsIndexRouteImport } from './routes/basics/index'
 import { Route as BasicsCalendarRouteImport } from './routes/basics/calendar'
+import { Route as BasicsCountersRouteImport } from './routes/basics/counters'
 import { Route as BasicsKanaRouteImport } from './routes/basics/kana'
 import { Route as BasicsPrefecturesRouteImport } from './routes/basics/prefectures'
 import { Route as BasicsTimeRouteImport } from './routes/basics/time'
@@ -60,6 +61,11 @@ const BasicsIndexRoute = BasicsIndexRouteImport.update({
 const BasicsCalendarRoute = BasicsCalendarRouteImport.update({
   id: '/basics/calendar',
   path: '/basics/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsCountersRoute = BasicsCountersRouteImport.update({
+  id: '/basics/counters',
+  path: '/basics/counters',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicsKanaRoute = BasicsKanaRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
   '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/counters': typeof BasicsCountersRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
   '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/counters': typeof BasicsCountersRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
@@ -197,6 +205,7 @@ export interface FileRoutesById {
   '/progress': typeof ProgressRoute
   '/studio': typeof StudioRoute
   '/basics/calendar': typeof BasicsCalendarRoute
+  '/basics/counters': typeof BasicsCountersRoute
   '/basics/kana': typeof BasicsKanaRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/studio'
     | '/basics/calendar'
+    | '/basics/counters'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/studio'
     | '/basics/calendar'
+    | '/basics/counters'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/studio'
     | '/basics/calendar'
+    | '/basics/counters'
     | '/basics/kana'
     | '/basics/prefectures'
     | '/basics/time'
@@ -296,6 +308,7 @@ export interface RootRouteChildren {
   ProgressRoute: typeof ProgressRoute
   StudioRoute: typeof StudioRoute
   BasicsCalendarRoute: typeof BasicsCalendarRoute
+  BasicsCountersRoute: typeof BasicsCountersRoute
   BasicsKanaRoute: typeof BasicsKanaRoute
   BasicsPrefecturesRoute: typeof BasicsPrefecturesRoute
   BasicsTimeRoute: typeof BasicsTimeRoute
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       path: '/basics/calendar'
       fullPath: '/basics/calendar'
       preLoaderRoute: typeof BasicsCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/counters': {
+      id: '/basics/counters'
+      path: '/basics/counters'
+      fullPath: '/basics/counters'
+      preLoaderRoute: typeof BasicsCountersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/basics/kana': {
@@ -480,6 +500,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProgressRoute: ProgressRoute,
   StudioRoute: StudioRoute,
   BasicsCalendarRoute: BasicsCalendarRoute,
+  BasicsCountersRoute: BasicsCountersRoute,
   BasicsKanaRoute: BasicsKanaRoute,
   BasicsPrefecturesRoute: BasicsPrefecturesRoute,
   BasicsTimeRoute: BasicsTimeRoute,

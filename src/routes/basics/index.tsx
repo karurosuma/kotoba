@@ -11,7 +11,8 @@ const items = [
   { to: "/basics/kana", index: "01", title: "basicsKana", body: "basicsKanaBody" },
   { to: "/basics/calendar", index: "02", title: "basicsCalendar", body: "basicsCalendarBody" },
   { to: "/basics/time", index: "03", title: "basicsTime", body: "basicsTimeBody" },
-  { to: "/basics/prefectures", index: "04", title: "basicsPrefectures", body: "basicsPrefecturesBody" },
+  { to: "/basics/counters", index: "04", title: "basicsCounters", body: "basicsCountersBody" },
+  { to: "/basics/prefectures", index: "05", title: "basicsPrefectures", body: "basicsPrefecturesBody" },
 ] as const;
 
 function BasicsPage() {
