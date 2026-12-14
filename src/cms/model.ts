@@ -170,8 +170,8 @@ function completeCourse(course: z.infer<typeof courseSchema>): Course {
   return {
     words: course.words,
     grammar: course.grammar,
-    particles: course.particles?.length ? course.particles : seed.particles,
-    articles: course.articles?.length ? course.articles : seed.articles,
+    particles: course.particles ?? seed.particles,
+    articles: course.articles ?? seed.articles,
     sentences: course.sentences,
     assessments: course.assessments,
   };
@@ -262,6 +262,21 @@ export function blankGrammar(): GrammarPoint {
     explanation: emptyLocalized(),
     examples: [blankExample()],
     drills: [],
+  };
+}
+
+export function blankParticle(): Particle {
+  return { ...blankGrammar(), mark: "", reading: "" };
+}
+
+export function blankArticle(): Article {
+  return {
+    id: "",
+    number: "01",
+    title: emptyLocalized(),
+    summary: emptyLocalized(),
+    paragraphs: [blankExample()],
+    questions: [],
   };
 }
 

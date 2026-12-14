@@ -44,13 +44,24 @@ const starter: StudioCourse = {
 
 function touch(id: string, courses: StudioCourse[], recipe: (course: Course) => Course, updatedAt: string) {
   return {
-    courses: courses.map((item) => (item.id === id ? { ...item, course: recipe(item.course) } : item)),
+    courses: courses.map((item) =>
+      item.id === id ? { ...item, course: recipe(withLists(item.course)) } : item,
+    ),
     updatedAt,
   };
 }
 
+function withLists(course: Course): Course {
+  return {
+    ...course,
+    particles: course.particles ?? [],
+    articles: course.articles ?? [],
+  };
+}
+
 export function activeCourse(state: Pick<CmsState, "courses" | "activeId">): Course {
-  return state.courses.find((item) => item.id === state.activeId)?.course ?? state.courses[0]?.course ?? starter.course;
+  const course = state.courses.find((item) => item.id === state.activeId)?.course ?? state.courses[0]?.course ?? starter.course;
+  return withLists(course);
 }
 
 export const useCms = create<CmsState>()(
@@ -135,7 +146,7 @@ export const useCms = create<CmsState>()(
             ...current,
             locale: saved.locale === "ja" ? "ja" : "zh",
             updatedAt: saved.updatedAt ?? null,
-            courses: saved.courses,
+            courses: saved.courses.map((item) => ({ ...item, course: withLists(item.course) })),
             activeId,
           };
         }
@@ -144,7 +155,7 @@ export const useCms = create<CmsState>()(
             ...current,
             locale: saved.locale === "ja" ? "ja" : "zh",
             updatedAt: saved.updatedAt ?? null,
-            courses: [{ id: "n5", title: { ja: "N5", zh: "N5" }, course: saved.course }],
+            courses: [{ id: "n5", title: { ja: "N5", zh: "N5" }, course: withLists(saved.course) }],
             activeId: "n5",
           };
         }
@@ -178,7 +189,7 @@ export function useCourseEntry(): CourseEntry {
   const published = courseCatalog.find((entry) => entry.id === courseId);
   if (published) return published;
   const local = courses.find((item) => item.id === courseId);
-  if (local) return { id: local.id, title: local.title, course: local.course };
+  if (local) return { id: local.id, title: local.title, course: withLists(local.course) };
   return courseById(courseId);
 }
 

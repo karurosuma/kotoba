@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import type { Article } from "@/lib/content/articles";
 import type { Assessment } from "@/lib/content/assessments";
 import type { GrammarPoint } from "@/lib/content/grammar";
+import type { Particle } from "@/lib/content/particles";
 import type { Locale, Localized, Question, Word } from "@/lib/content/types";
 import { cmsCopy } from "./copy";
 import { Field, QuestionFields, Trio } from "./fields";
 import {
+  blankArticle,
   blankAssessment,
   blankExample,
   blankGrammar,
+  blankParticle,
   blankWord,
   courseCatalog,
   downloadCourse,
@@ -25,6 +29,10 @@ type View =
   | { name: "word"; id: string }
   | { name: "grammar" }
   | { name: "lesson"; id: string }
+  | { name: "particles" }
+  | { name: "particle"; id: string }
+  | { name: "reading" }
+  | { name: "article"; id: string }
   | { name: "sentences" }
   | { name: "sentence"; id: string }
   | { name: "tests" }
@@ -51,6 +59,8 @@ export function CmsApp() {
 function section(view: View) {
   if (view.name === "word" || view.name === "words") return "words";
   if (view.name === "lesson" || view.name === "grammar") return "grammar";
+  if (view.name === "particle" || view.name === "particles") return "particles";
+  if (view.name === "article" || view.name === "reading") return "reading";
   if (view.name === "sentence" || view.name === "sentences") return "sentences";
   if (view.name === "test" || view.name === "tests") return "tests";
   return "home";
@@ -63,7 +73,11 @@ function Studio() {
   const activeId = useCms((state) => state.activeId);
   const setActive = useCms((state) => state.setActive);
   const active = courses.find((item) => item.id === activeId) ?? courses[0];
-  const course = active.course;
+  const course = {
+    ...active.course,
+    particles: active.course.particles ?? [],
+    articles: active.course.articles ?? [],
+  };
   const updatedAt = useCms((state) => state.updatedAt);
   const resetCourse = useCms((state) => state.resetCourse);
   const [view, setView] = useState<View>({ name: "home" });
@@ -146,6 +160,8 @@ function Studio() {
             ["home", cmsCopy.overview[locale]],
             ["words", cmsCopy.words[locale]],
             ["grammar", cmsCopy.grammar[locale]],
+            ["particles", cmsCopy.particles[locale]],
+            ["reading", cmsCopy.read[locale]],
             ["sentences", cmsCopy.sentences[locale]],
             ["tests", cmsCopy.tests[locale]],
           ] as const
@@ -238,6 +254,50 @@ function Studio() {
         {view.name === "lesson" ? (
           <LessonEditor locale={locale} id={view.id} onDone={() => setView({ name: "grammar" })} />
         ) : null}
+        {view.name === "particles" ? (
+          <Collection
+            locale={locale}
+            addLabel={cmsCopy.newParticle[locale]}
+            onAdd={() => setView({ name: "particle", id: "new" })}
+            rows={course.particles.map((item) => ({
+              id: item.id,
+              title: `${item.mark} ${item.title[locale]}`.trim(),
+              meta: item.pattern,
+            }))}
+            onOpen={(id) => setView({ name: "particle", id })}
+            onMove={(index, direction) =>
+              useCms.getState().updateCourse((current) => ({
+                ...current,
+                particles: moveItem(current.particles, index, direction),
+              }))
+            }
+          />
+        ) : null}
+        {view.name === "particle" ? (
+          <ParticleEditor locale={locale} id={view.id} onDone={() => setView({ name: "particles" })} />
+        ) : null}
+        {view.name === "reading" ? (
+          <Collection
+            locale={locale}
+            addLabel={cmsCopy.newArticle[locale]}
+            onAdd={() => setView({ name: "article", id: "new" })}
+            rows={course.articles.map((item) => ({
+              id: item.id,
+              title: `${item.number} ${item.title[locale]}`.trim(),
+              meta: item.summary[locale],
+            }))}
+            onOpen={(id) => setView({ name: "article", id })}
+            onMove={(index, direction) =>
+              useCms.getState().updateCourse((current) => ({
+                ...current,
+                articles: moveItem(current.articles, index, direction),
+              }))
+            }
+          />
+        ) : null}
+        {view.name === "article" ? (
+          <ArticleEditor locale={locale} id={view.id} onDone={() => setView({ name: "reading" })} />
+        ) : null}
         {view.name === "sentences" ? (
           <Collection
             locale={locale}
@@ -304,7 +364,11 @@ function Home({
   onReset: () => void;
   onCreated: () => void;
 }) {
-  const course = entry.course;
+  const course = {
+    ...entry.course,
+    particles: entry.course.particles ?? [],
+    articles: entry.course.articles ?? [],
+  };
   const published = courseCatalog.some((item) => item.id === entry.id);
   const [draftId, setDraftId] = useState("");
   const [titleJa, setTitleJa] = useState("");
@@ -314,6 +378,8 @@ function Home({
   const cards = [
     [cmsCopy.words[locale], course.words.length],
     [cmsCopy.grammar[locale], course.grammar.length],
+    [cmsCopy.particles[locale], course.particles.length],
+    [cmsCopy.read[locale], course.articles.length],
     [cmsCopy.sentences[locale], course.sentences.length],
     [cmsCopy.tests[locale], course.assessments.length],
   ] as const;
@@ -343,7 +409,7 @@ function Home({
       <p className="mt-2 text-sm text-muted-foreground">
         {cmsCopy.courseId[locale]} · {entry.id}.json
       </p>
-      <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-4 sm:grid-cols-4">
+      <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-4 sm:grid-cols-3">
         {cards.map(([label, value]) => (
           <div key={label}>
             <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -707,6 +773,56 @@ function Examples({
   );
 }
 
+function Paragraphs({
+  locale,
+  paragraphs,
+  onChange,
+}: {
+  locale: Locale;
+  paragraphs: Article["paragraphs"];
+  onChange: (paragraphs: Article["paragraphs"]) => void;
+}) {
+  return (
+    <div className="grid gap-3">
+      <p className="text-sm text-muted-foreground">{cmsCopy.paragraphs[locale]}</p>
+      {paragraphs.map((paragraph, index) => (
+        <div key={index} className="grid gap-3 rounded-xl border border-border p-3">
+          <Field
+            label={cmsCopy.japanese[locale]}
+            area
+            value={paragraph.jp}
+            onChange={(jp) => onChange(paragraphs.map((item, itemIndex) => (itemIndex === index ? { ...item, jp } : item)))}
+          />
+          <Field
+            label={cmsCopy.reading[locale]}
+            area
+            value={paragraph.kana}
+            onChange={(kana) => onChange(paragraphs.map((item, itemIndex) => (itemIndex === index ? { ...item, kana } : item)))}
+          />
+          <Trio
+            label={cmsCopy.meaning[locale]}
+            value={paragraph.gloss}
+            onChange={(gloss) => onChange(paragraphs.map((item, itemIndex) => (itemIndex === index ? { ...item, gloss } : item)))}
+            area
+          />
+          {paragraphs.length > 1 ? (
+            <button
+              type="button"
+              className={button}
+              onClick={() => onChange(paragraphs.filter((_, itemIndex) => itemIndex !== index))}
+            >
+              {cmsCopy.remove[locale]}
+            </button>
+          ) : null}
+        </div>
+      ))}
+      <button type="button" className={button} onClick={() => onChange([...paragraphs, blankExample()])}>
+        {cmsCopy.add[locale]}
+      </button>
+    </div>
+  );
+}
+
 function LessonEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone: () => void }) {
   const existing = useCms((state) => activeCourse(state).grammar.find((point) => point.id === id));
   const [draft, setDraft] = useState<GrammarPoint>(existing ?? blankGrammar());
@@ -751,6 +867,111 @@ function LessonEditor({ locale, id, onDone }: { locale: Locale; id: string; onDo
         locale={locale}
         items={draft.drills}
         onChange={(drills) => setDraft({ ...draft, drills })}
+      />
+    </div>
+  );
+}
+
+function ParticleEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone: () => void }) {
+  const existing = useCms((state) => activeCourse(state).particles.find((item) => item.id === id));
+  const [draft, setDraft] = useState<Particle>(existing ?? blankParticle());
+  const { error, guard } = useDraftError(locale);
+  return (
+    <div className="grid gap-4">
+      <EditorBar
+        locale={locale}
+        onBack={onDone}
+        onSave={() => {
+          const taken = activeCourse(useCms.getState()).particles.some((item) => item.id === draft.id && item.id !== id);
+          if (!guard(draft.id, taken)) return;
+          useCms.getState().updateCourse((course) => ({
+            ...course,
+            particles:
+              id === "new" ? [...course.particles, draft] : course.particles.map((item) => (item.id === id ? draft : item)),
+          }));
+          onDone();
+        }}
+        onDelete={
+          id === "new"
+            ? undefined
+            : () => {
+                useCms.getState().updateCourse((course) => ({
+                  ...course,
+                  particles: course.particles.filter((item) => item.id !== id),
+                }));
+                onDone();
+              }
+        }
+      />
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={cmsCopy.id[locale]} value={draft.id} onChange={(next) => setDraft({ ...draft, id: next.trim() })} />
+        <Field label="#" value={draft.number} onChange={(number) => setDraft({ ...draft, number })} />
+        <Field label={cmsCopy.mark[locale]} value={draft.mark} onChange={(mark) => setDraft({ ...draft, mark })} />
+        <Field label={cmsCopy.reading[locale]} value={draft.reading} onChange={(reading) => setDraft({ ...draft, reading })} />
+      </div>
+      <Field label={cmsCopy.pattern[locale]} value={draft.pattern} onChange={(pattern) => setDraft({ ...draft, pattern })} />
+      <Trio label={cmsCopy.title[locale]} value={draft.title} onChange={(title) => setDraft({ ...draft, title })} />
+      <Trio label={cmsCopy.summary[locale]} value={draft.summary} onChange={(summary) => setDraft({ ...draft, summary })} area />
+      <Trio
+        label={cmsCopy.explanation[locale]}
+        value={draft.explanation}
+        onChange={(explanation) => setDraft({ ...draft, explanation })}
+        area
+      />
+      <Examples locale={locale} examples={draft.examples} onChange={(examples) => setDraft({ ...draft, examples })} />
+      <QuestionStack locale={locale} items={draft.drills} onChange={(drills) => setDraft({ ...draft, drills })} />
+    </div>
+  );
+}
+
+function ArticleEditor({ locale, id, onDone }: { locale: Locale; id: string; onDone: () => void }) {
+  const existing = useCms((state) => activeCourse(state).articles.find((item) => item.id === id));
+  const [draft, setDraft] = useState<Article>(existing ?? blankArticle());
+  const { error, guard } = useDraftError(locale);
+  return (
+    <div className="grid gap-4">
+      <EditorBar
+        locale={locale}
+        onBack={onDone}
+        onSave={() => {
+          const taken = activeCourse(useCms.getState()).articles.some((item) => item.id === draft.id && item.id !== id);
+          if (!guard(draft.id, taken)) return;
+          useCms.getState().updateCourse((course) => ({
+            ...course,
+            articles:
+              id === "new" ? [...course.articles, draft] : course.articles.map((item) => (item.id === id ? draft : item)),
+          }));
+          onDone();
+        }}
+        onDelete={
+          id === "new"
+            ? undefined
+            : () => {
+                useCms.getState().updateCourse((course) => ({
+                  ...course,
+                  articles: course.articles.filter((item) => item.id !== id),
+                }));
+                onDone();
+              }
+        }
+      />
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={cmsCopy.id[locale]} value={draft.id} onChange={(next) => setDraft({ ...draft, id: next.trim() })} />
+        <Field label="#" value={draft.number} onChange={(number) => setDraft({ ...draft, number })} />
+      </div>
+      <Trio label={cmsCopy.title[locale]} value={draft.title} onChange={(title) => setDraft({ ...draft, title })} />
+      <Trio label={cmsCopy.summary[locale]} value={draft.summary} onChange={(summary) => setDraft({ ...draft, summary })} area />
+      <Paragraphs
+        locale={locale}
+        paragraphs={draft.paragraphs}
+        onChange={(paragraphs) => setDraft({ ...draft, paragraphs })}
+      />
+      <QuestionStack
+        locale={locale}
+        items={draft.questions}
+        onChange={(questions) => setDraft({ ...draft, questions })}
       />
     </div>
   );
