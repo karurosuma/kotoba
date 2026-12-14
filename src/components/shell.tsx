@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Library, Moon, Sun, Monitor, Type } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useStudyCatalog } from "@/cms/store";
@@ -32,10 +32,22 @@ function useOnline() {
   return online;
 }
 
+function courseModule(pathname: string) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (/^\/words\/(?!drill$|identify$)[^/]+$/.test(path)) return "/words" as const;
+  if (/^\/grammar\/(?!sentences$)[^/]+$/.test(path)) return "/grammar" as const;
+  if (/^\/particles\/[^/]+$/.test(path)) return "/particles" as const;
+  if (/^\/reading\/[^/]+$/.test(path)) return "/reading" as const;
+  if (/^\/assess\/(?:a|e)\/[^/]+$/.test(path)) return "/assess" as const;
+  return null;
+}
+
 function CourseSelect({ className }: { className?: string }) {
   const locale = useProgress((state) => state.locale);
   const courseId = useProgress((state) => state.courseId);
   const setCourse = useProgress((state) => state.setCourse);
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const options = useStudyCatalog();
   if (options.length < 2) return null;
   const selected = options.some((entry) => entry.id === courseId) ? courseId : options[0].id;
@@ -43,7 +55,12 @@ function CourseSelect({ className }: { className?: string }) {
     <select
       aria-label={copy.courses[locale]}
       value={selected}
-      onChange={(event) => setCourse(event.target.value)}
+      onChange={(event) => {
+        const id = event.target.value;
+        setCourse(id);
+        const modulePath = courseModule(pathname);
+        if (modulePath) void navigate({ to: modulePath, replace: true });
+      }}
       className={cn(
         "h-11 min-w-0 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         className,

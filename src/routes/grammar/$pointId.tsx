@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { useProgress } from "@/lib/store";
@@ -15,16 +15,7 @@ function LessonPage() {
   const locale = useProgress((state) => state.locale);
   const markGrammar = useProgress((state) => state.markGrammar);
 
-  if (!point) {
-    return (
-      <div>
-        <p>{copy.notFound[locale]}</p>
-        <Link to="/grammar" className={`${quietLinkClass} mt-4`}>
-          {copy.allGrammar[locale]}
-        </Link>
-      </div>
-    );
-  }
+  if (!point) return <Navigate to="/grammar" replace />;
 
   return (
     <article>

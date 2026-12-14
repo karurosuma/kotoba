@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
@@ -19,16 +19,7 @@ function ArticlePage() {
   const [showKana, setShowKana] = useState(false);
   const [showGloss, setShowGloss] = useState(false);
 
-  if (!item) {
-    return (
-      <div>
-        <p>{copy.notFound[locale]}</p>
-        <Link to="/reading" className={`${quietLinkClass} mt-4`}>
-          {copy.allArticles[locale]}
-        </Link>
-      </div>
-    );
-  }
+  if (!item) return <Navigate to="/reading" replace />;
 
   const index = articles.findIndex((article) => article.id === item.id);
   const prev = index > 0 ? articles[index - 1] : undefined;

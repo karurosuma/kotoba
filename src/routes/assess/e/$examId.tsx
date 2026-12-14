@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { useProgress } from "@/lib/store";
@@ -14,16 +14,7 @@ function ExamPage() {
   const item = useCourse().assessments.find((entry) => entry.id === examId);
   const locale = useProgress((state) => state.locale);
 
-  if (!item || item.kind !== "exam") {
-    return (
-      <div>
-        <p>{copy.notFound[locale]}</p>
-        <Link to="/assess" className={`${quietLinkClass} mt-4`}>
-          {copy.back[locale]}
-        </Link>
-      </div>
-    );
-  }
+  if (!item || item.kind !== "exam") return <Navigate to="/assess" replace />;
 
   return (
     <div>

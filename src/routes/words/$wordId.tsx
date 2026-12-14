@@ -1,10 +1,10 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import type { WordForm } from "@/lib/content/types";
 import { adjectiveKind, verbVoice } from "@/lib/content/classify";
 import { masteryLevel, useProgress, type Grade } from "@/lib/store";
-import { Mastery, quietLinkClass } from "@/components/ui";
+import { Mastery } from "@/components/ui";
 
 export const Route = createFileRoute("/words/$wordId")({
   component: WordPage,
@@ -47,16 +47,7 @@ function WordPage() {
   const stat = useProgress((state) => state.words[wordId]);
   const gradeWord = useProgress((state) => state.gradeWord);
 
-  if (!word) {
-    return (
-      <div>
-        <p>{copy.notFound[locale]}</p>
-        <Link to="/words" className={`${quietLinkClass} mt-4`}>
-          {copy.backWords[locale]}
-        </Link>
-      </div>
-    );
-  }
+  if (!word) return <Navigate to="/words" replace />;
 
   const adj = adjectiveKind(word);
   const voice = verbVoice(word);

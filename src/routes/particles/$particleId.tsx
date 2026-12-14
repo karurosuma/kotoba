@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { useProgress } from "@/lib/store";
@@ -15,16 +15,7 @@ function ParticlePage() {
   const locale = useProgress((state) => state.locale);
   const markParticle = useProgress((state) => state.markParticle);
 
-  if (!item) {
-    return (
-      <div>
-        <p>{copy.notFound[locale]}</p>
-        <Link to="/particles" className={`${quietLinkClass} mt-4`}>
-          {copy.allParticles[locale]}
-        </Link>
-      </div>
-    );
-  }
+  if (!item) return <Navigate to="/particles" replace />;
 
   return (
     <article>
