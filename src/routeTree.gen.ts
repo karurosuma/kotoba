@@ -20,6 +20,7 @@ import { Route as BasicsCountersRouteImport } from './routes/basics/counters'
 import { Route as BasicsDirectionsRouteImport } from './routes/basics/directions'
 import { Route as BasicsHolidaysRouteImport } from './routes/basics/holidays'
 import { Route as BasicsKanaRouteImport } from './routes/basics/kana'
+import { Route as BasicsOrderRouteImport } from './routes/basics/order'
 import { Route as BasicsPrefecturesRouteImport } from './routes/basics/prefectures'
 import { Route as BasicsTimeRouteImport } from './routes/basics/time'
 import { Route as BasicsWeatherRouteImport } from './routes/basics/weather'
@@ -90,6 +91,11 @@ const BasicsHolidaysRoute = BasicsHolidaysRouteImport.update({
 const BasicsKanaRoute = BasicsKanaRouteImport.update({
   id: '/basics/kana',
   path: '/basics/kana',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasicsOrderRoute = BasicsOrderRouteImport.update({
+  id: '/basics/order',
+  path: '/basics/order',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicsPrefecturesRoute = BasicsPrefecturesRouteImport.update({
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/basics/directions': typeof BasicsDirectionsRoute
   '/basics/holidays': typeof BasicsHolidaysRoute
   '/basics/kana': typeof BasicsKanaRoute
+  '/basics/order': typeof BasicsOrderRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
   '/basics/weather': typeof BasicsWeatherRoute
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/basics/directions': typeof BasicsDirectionsRoute
   '/basics/holidays': typeof BasicsHolidaysRoute
   '/basics/kana': typeof BasicsKanaRoute
+  '/basics/order': typeof BasicsOrderRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
   '/basics/weather': typeof BasicsWeatherRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/basics/directions': typeof BasicsDirectionsRoute
   '/basics/holidays': typeof BasicsHolidaysRoute
   '/basics/kana': typeof BasicsKanaRoute
+  '/basics/order': typeof BasicsOrderRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
   '/basics/weather': typeof BasicsWeatherRoute
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/basics/directions'
     | '/basics/holidays'
     | '/basics/kana'
+    | '/basics/order'
     | '/basics/prefectures'
     | '/basics/time'
     | '/basics/weather'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/basics/directions'
     | '/basics/holidays'
     | '/basics/kana'
+    | '/basics/order'
     | '/basics/prefectures'
     | '/basics/time'
     | '/basics/weather'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/basics/directions'
     | '/basics/holidays'
     | '/basics/kana'
+    | '/basics/order'
     | '/basics/prefectures'
     | '/basics/time'
     | '/basics/weather'
@@ -361,6 +373,7 @@ export interface RootRouteChildren {
   BasicsDirectionsRoute: typeof BasicsDirectionsRoute
   BasicsHolidaysRoute: typeof BasicsHolidaysRoute
   BasicsKanaRoute: typeof BasicsKanaRoute
+  BasicsOrderRoute: typeof BasicsOrderRoute
   BasicsPrefecturesRoute: typeof BasicsPrefecturesRoute
   BasicsTimeRoute: typeof BasicsTimeRoute
   BasicsWeatherRoute: typeof BasicsWeatherRoute
@@ -458,6 +471,13 @@ declare module '@tanstack/react-router' {
       path: '/basics/kana'
       fullPath: '/basics/kana'
       preLoaderRoute: typeof BasicsKanaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/basics/order': {
+      id: '/basics/order'
+      path: '/basics/order'
+      fullPath: '/basics/order'
+      preLoaderRoute: typeof BasicsOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/basics/prefectures': {
@@ -585,6 +605,7 @@ const rootRouteChildren: RootRouteChildren = {
   BasicsDirectionsRoute: BasicsDirectionsRoute,
   BasicsHolidaysRoute: BasicsHolidaysRoute,
   BasicsKanaRoute: BasicsKanaRoute,
+  BasicsOrderRoute: BasicsOrderRoute,
   BasicsPrefecturesRoute: BasicsPrefecturesRoute,
   BasicsTimeRoute: BasicsTimeRoute,
   BasicsWeatherRoute: BasicsWeatherRoute,

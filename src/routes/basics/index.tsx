@@ -17,6 +17,7 @@ const items = [
   { to: "/basics/weather", index: "07", title: "basicsWeather", body: "basicsWeatherBody" },
   { to: "/basics/prefectures", index: "08", title: "basicsPrefectures", body: "basicsPrefecturesBody" },
   { to: "/basics/holidays", index: "09", title: "basicsHolidays", body: "basicsHolidaysBody" },
+  { to: "/basics/order", index: "10", title: "basicsOrder", body: "basicsOrderBody" },
 ] as const;
 
 function BasicsPage() {
