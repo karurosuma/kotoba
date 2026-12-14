@@ -195,21 +195,17 @@ export function loadCatalog(): CourseEntry[] {
     seen.add(entry.id);
   }
   entries.sort((a, b) => a.id.localeCompare(b.id));
-  if (entries.length > 0) return entries;
-  return [{ id: "n5", title: { ja: "N5", zh: "N5" }, course: seedFromModules() }];
+  return entries;
 }
 
 export const courseCatalog = loadCatalog();
 
 export function courseById(id: string): CourseEntry {
-  return courseCatalog.find((entry) => entry.id === id) ?? courseCatalog[0];
+  return (
+    courseCatalog.find((entry) => entry.id === id) ??
+    courseCatalog[0] ?? { id: "", title: { ja: "", zh: "" }, course: blankCourse() }
+  );
 }
-
-export function bundledCourse(): Course {
-  return courseCatalog[0].course;
-}
-
-export const seedCourse = bundledCourse();
 
 export function blankExample(): Example {
   return { jp: "", kana: "", gloss: emptyLocalized() };

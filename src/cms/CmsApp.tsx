@@ -74,9 +74,12 @@ function Studio() {
   const setActive = useCms((state) => state.setActive);
   const active = courses.find((item) => item.id === activeId) ?? courses[0];
   const course = {
-    ...active.course,
-    particles: active.course.particles ?? [],
-    articles: active.course.articles ?? [],
+    words: active?.course.words ?? [],
+    grammar: active?.course.grammar ?? [],
+    particles: active?.course.particles ?? [],
+    articles: active?.course.articles ?? [],
+    sentences: active?.course.sentences ?? [],
+    assessments: active?.course.assessments ?? [],
   };
   const updatedAt = useCms((state) => state.updatedAt);
   const resetCourse = useCms((state) => state.resetCourse);
@@ -93,23 +96,25 @@ function Studio() {
           <h1 className="mt-1 font-display text-4xl font-medium tracking-tight">{cmsCopy.brand[locale]}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label={cmsCopy.courses[locale]}
-            value={active.id}
-            onChange={(event) => {
-              setActive(event.target.value);
-              setView({ name: "home" });
-              setPending(null);
-              setResetArmed(false);
-            }}
-            className="h-11 max-w-40 rounded-lg border border-border bg-card px-2 text-sm"
-          >
-            {courses.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title[locale] || item.id}
-              </option>
-            ))}
-          </select>
+          {courses.length > 0 && active ? (
+            <select
+              aria-label={cmsCopy.courses[locale]}
+              value={active.id}
+              onChange={(event) => {
+                setActive(event.target.value);
+                setView({ name: "home" });
+                setPending(null);
+                setResetArmed(false);
+              }}
+              className="h-11 max-w-40 rounded-lg border border-border bg-card px-2 text-sm"
+            >
+              {courses.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title[locale] || item.id}
+                </option>
+              ))}
+            </select>
+          ) : null}
           <select
             aria-label="Language"
             value={locale}
@@ -119,9 +124,11 @@ function Studio() {
             <option value="ja">日本語</option>
             <option value="zh">繁體</option>
           </select>
-          <button type="button" className={button} onClick={() => { downloadCourse(active); setNotice(`${active.id}.json · ${cmsCopy.saved[locale]}`); }}>
-            {cmsCopy.exportFile[locale]}
-          </button>
+          {active ? (
+            <button type="button" className={button} onClick={() => { downloadCourse(active); setNotice(`${active.id}.json · ${cmsCopy.saved[locale]}`); }}>
+              {cmsCopy.exportFile[locale]}
+            </button>
+          ) : null}
           <label className={button}>
             {cmsCopy.importFile[locale]}
             <input
@@ -148,12 +155,13 @@ function Studio() {
               }}
             />
           </label>
-          <Link to="/" className={button} onClick={() => useProgress.getState().setCourse(active.id)}>
+          <Link to="/" className={button} onClick={() => { if (active) useProgress.getState().setCourse(active.id); }}>
             {cmsCopy.study[locale]}
           </Link>
         </div>
       </header>
 
+      {active ? (
       <nav className="mt-4 flex gap-2 overflow-x-auto pb-1">
         {(
           [
@@ -176,6 +184,7 @@ function Studio() {
           </button>
         ))}
       </nav>
+      ) : null}
       {notice ? <p className="mt-4 text-sm text-muted-foreground">{notice}</p> : null}
       {pending ? (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -198,11 +207,10 @@ function Studio() {
       ) : null}
 
       <div className="mt-8">
-        {view.name === "home" ? (
+        {!active || view.name === "home" ? (
           <Home
             locale={locale}
             entry={active}
-            courseCount={courses.length}
             updatedAt={updatedAt}
             resetArmed={resetArmed}
             onResetArm={setResetArmed}
@@ -216,7 +224,7 @@ function Studio() {
             }}
           />
         ) : null}
-        {view.name === "words" ? (
+        {active && view.name === "words" ? (
           <Collection
             locale={locale}
             addLabel={cmsCopy.newWord[locale]}
@@ -232,10 +240,10 @@ function Studio() {
             }
           />
         ) : null}
-        {view.name === "word" ? (
+        {active && view.name === "word" ? (
           <WordEditor locale={locale} id={view.id} onDone={() => setView({ name: "words" })} />
         ) : null}
-        {view.name === "grammar" ? (
+        {active && view.name === "grammar" ? (
           <Collection
             locale={locale}
             addLabel={cmsCopy.newLesson[locale]}
@@ -251,10 +259,10 @@ function Studio() {
             }
           />
         ) : null}
-        {view.name === "lesson" ? (
+        {active && view.name === "lesson" ? (
           <LessonEditor locale={locale} id={view.id} onDone={() => setView({ name: "grammar" })} />
         ) : null}
-        {view.name === "particles" ? (
+        {active && view.name === "particles" ? (
           <Collection
             locale={locale}
             addLabel={cmsCopy.newParticle[locale]}
@@ -273,10 +281,10 @@ function Studio() {
             }
           />
         ) : null}
-        {view.name === "particle" ? (
+        {active && view.name === "particle" ? (
           <ParticleEditor locale={locale} id={view.id} onDone={() => setView({ name: "particles" })} />
         ) : null}
-        {view.name === "reading" ? (
+        {active && view.name === "reading" ? (
           <Collection
             locale={locale}
             addLabel={cmsCopy.newArticle[locale]}
@@ -295,10 +303,10 @@ function Studio() {
             }
           />
         ) : null}
-        {view.name === "article" ? (
+        {active && view.name === "article" ? (
           <ArticleEditor locale={locale} id={view.id} onDone={() => setView({ name: "reading" })} />
         ) : null}
-        {view.name === "sentences" ? (
+        {active && view.name === "sentences" ? (
           <Collection
             locale={locale}
             addLabel={cmsCopy.newSentence[locale]}
@@ -317,10 +325,10 @@ function Studio() {
             }
           />
         ) : null}
-        {view.name === "sentence" ? (
+        {active && view.name === "sentence" ? (
           <SentenceEditor locale={locale} id={view.id} onDone={() => setView({ name: "sentences" })} />
         ) : null}
-        {view.name === "tests" ? (
+        {active && view.name === "tests" ? (
           <Collection
             locale={locale}
             addLabel={cmsCopy.newTest[locale]}
@@ -339,7 +347,7 @@ function Studio() {
             }
           />
         ) : null}
-        {view.name === "test" ? <TestEditor locale={locale} id={view.id} onDone={() => setView({ name: "tests" })} /> : null}
+        {active && view.name === "test" ? <TestEditor locale={locale} id={view.id} onDone={() => setView({ name: "tests" })} /> : null}
       </div>
     </div>
   );
@@ -348,7 +356,6 @@ function Studio() {
 function Home({
   locale,
   entry,
-  courseCount,
   updatedAt,
   resetArmed,
   onResetArm,
@@ -356,70 +363,76 @@ function Home({
   onCreated,
 }: {
   locale: Locale;
-  entry: StudioCourse;
-  courseCount: number;
+  entry: StudioCourse | undefined;
   updatedAt: string | null;
   resetArmed: boolean;
   onResetArm: (value: boolean) => void;
   onReset: () => void;
   onCreated: () => void;
 }) {
-  const course = {
-    ...entry.course,
-    particles: entry.course.particles ?? [],
-    articles: entry.course.articles ?? [],
-  };
-  const published = courseCatalog.some((item) => item.id === entry.id);
   const [draftId, setDraftId] = useState("");
   const [titleJa, setTitleJa] = useState("");
   const [titleZh, setTitleZh] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [deleteArmed, setDeleteArmed] = useState(false);
-  const cards = [
-    [cmsCopy.words[locale], course.words.length],
-    [cmsCopy.grammar[locale], course.grammar.length],
-    [cmsCopy.particles[locale], course.particles.length],
-    [cmsCopy.read[locale], course.articles.length],
-    [cmsCopy.sentences[locale], course.sentences.length],
-    [cmsCopy.tests[locale], course.assessments.length],
-  ] as const;
+  const course = entry
+    ? {
+        ...entry.course,
+        particles: entry.course.particles ?? [],
+        articles: entry.course.articles ?? [],
+      }
+    : null;
+  const published = entry ? courseCatalog.some((item) => item.id === entry.id) : false;
   return (
     <div>
       <p className="max-w-2xl text-muted-foreground">{cmsCopy.lead[locale]}</p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="text-muted-foreground">{cmsCopy.courseTitleJa[locale]}</span>
-          <input
-            value={entry.title.ja}
-            maxLength={80}
-            onChange={(event) => useCms.getState().renameCourse({ ...entry.title, ja: event.target.value })}
-            className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="text-muted-foreground">{cmsCopy.courseTitleZh[locale]}</span>
-          <input
-            value={entry.title.zh}
-            maxLength={80}
-            onChange={(event) => useCms.getState().renameCourse({ ...entry.title, zh: event.target.value })}
-            className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
-          />
-        </label>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {cmsCopy.courseId[locale]} · {entry.id}.json
-      </p>
-      <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-4 sm:grid-cols-3">
-        {cards.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-1 font-display text-3xl tabular-nums">{value}</dd>
+      {entry && course ? (
+        <>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="text-muted-foreground">{cmsCopy.courseTitleJa[locale]}</span>
+              <input
+                value={entry.title.ja}
+                maxLength={80}
+                onChange={(event) => useCms.getState().renameCourse({ ...entry.title, ja: event.target.value })}
+                className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="text-muted-foreground">{cmsCopy.courseTitleZh[locale]}</span>
+              <input
+                value={entry.title.zh}
+                maxLength={80}
+                onChange={(event) => useCms.getState().renameCourse({ ...entry.title, zh: event.target.value })}
+                className="mt-1 h-11 w-full rounded-lg border border-border bg-card px-3"
+              />
+            </label>
           </div>
-        ))}
-      </dl>
-      <p className="mt-3 text-sm text-muted-foreground">
-        {updatedAt ? `${cmsCopy.updated[locale]} · ${updatedAt.slice(0, 16).replace("T", " ")}` : cmsCopy.never[locale]}
-      </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {cmsCopy.courseId[locale]} · {entry.id}.json
+          </p>
+          <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-4 sm:grid-cols-3">
+            {(
+              [
+                [cmsCopy.words[locale], course.words.length],
+                [cmsCopy.grammar[locale], course.grammar.length],
+                [cmsCopy.particles[locale], course.particles.length],
+                [cmsCopy.read[locale], course.articles.length],
+                [cmsCopy.sentences[locale], course.sentences.length],
+                [cmsCopy.tests[locale], course.assessments.length],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="mt-1 font-display text-3xl tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {updatedAt ? `${cmsCopy.updated[locale]} · ${updatedAt.slice(0, 16).replace("T", " ")}` : cmsCopy.never[locale]}
+          </p>
+        </>
+      ) : null}
       <form
         className="mt-8 grid gap-3 border-t border-border pt-6 sm:grid-cols-[8rem_1fr_1fr_auto]"
         onSubmit={(event) => {
@@ -476,6 +489,7 @@ function Home({
         </button>
       </form>
       {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
+      {entry ? (
       <div className="mt-8 flex flex-wrap gap-2">
         {resetArmed ? (
           <>
@@ -491,30 +505,29 @@ function Home({
             {published ? cmsCopy.reset[locale] : cmsCopy.resetEmpty[locale]}
           </button>
         )}
-        {courseCount > 1 ? (
-          deleteArmed ? (
-            <>
-              <button
-                type="button"
-                className={primary}
-                onClick={() => {
-                  useCms.getState().removeCourse(entry.id);
-                  setDeleteArmed(false);
-                }}
-              >
-                {cmsCopy.deleteCourse[locale]}
-              </button>
-              <button type="button" className={button} onClick={() => setDeleteArmed(false)}>
-                {cmsCopy.cancel[locale]}
-              </button>
-            </>
-          ) : (
-            <button type="button" className={button} onClick={() => setDeleteArmed(true)}>
+        {deleteArmed ? (
+          <>
+            <button
+              type="button"
+              className={primary}
+              onClick={() => {
+                useCms.getState().removeCourse(entry.id);
+                setDeleteArmed(false);
+              }}
+            >
               {cmsCopy.deleteCourse[locale]}
             </button>
-          )
-        ) : null}
+            <button type="button" className={button} onClick={() => setDeleteArmed(false)}>
+              {cmsCopy.cancel[locale]}
+            </button>
+          </>
+        ) : (
+          <button type="button" className={button} onClick={() => setDeleteArmed(true)}>
+            {cmsCopy.deleteCourse[locale]}
+          </button>
+        )}
       </div>
+      ) : null}
       {resetArmed ? (
         <p className="mt-2 text-sm text-muted-foreground">
           {published ? cmsCopy.resetConfirm[locale] : cmsCopy.resetEmptyConfirm[locale]}

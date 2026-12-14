@@ -33,7 +33,7 @@ type CourseSlice = {
   attempts: Attempt[];
 };
 
-const defaultCourseId = courseCatalog[0]?.id ?? "n5";
+const defaultCourseId = courseCatalog[0]?.id ?? "";
 
 type ProgressState = {
   locale: Locale;

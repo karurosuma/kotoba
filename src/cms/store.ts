@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Locale, Localized } from "@/lib/content/types";
-import { blankCourse, courseById, courseCatalog, isCourseId, seedCourse, type Course, type CourseEntry } from "./model";
+import { blankCourse, courseById, courseCatalog, isCourseId, type Course, type CourseEntry } from "./model";
 import { useProgress } from "@/lib/store";
 
 export type StudioCourse = {
@@ -36,12 +36,6 @@ const storage = {
   },
 };
 
-const starter: StudioCourse = {
-  id: "n5",
-  title: { ja: "N5", zh: "N5" },
-  course: seedCourse,
-};
-
 function touch(id: string, courses: StudioCourse[], recipe: (course: Course) => Course, updatedAt: string) {
   return {
     courses: courses.map((item) =>
@@ -60,8 +54,8 @@ function withLists(course: Course): Course {
 }
 
 export function activeCourse(state: Pick<CmsState, "courses" | "activeId">): Course {
-  const course = state.courses.find((item) => item.id === state.activeId)?.course ?? state.courses[0]?.course ?? starter.course;
-  return withLists(course);
+  const found = state.courses.find((item) => item.id === state.activeId)?.course ?? state.courses[0]?.course;
+  return withLists(found ?? blankCourse());
 }
 
 export const useCms = create<CmsState>()(
@@ -70,8 +64,8 @@ export const useCms = create<CmsState>()(
       locale: "zh",
       hydrated: false,
       updatedAt: null,
-      courses: [starter],
-      activeId: starter.id,
+      courses: [],
+      activeId: "",
       setLocale: (locale) => set({ locale }),
       setActive: (id) =>
         set((state) => (state.courses.some((item) => item.id === id) ? { activeId: id } : state)),
@@ -99,9 +93,9 @@ export const useCms = create<CmsState>()(
         })),
       removeCourse: (id) =>
         set((state) => {
-          if (state.courses.length < 2) return state;
           const courses = state.courses.filter((item) => item.id !== id);
-          return { courses, activeId: state.activeId === id ? courses[0].id : state.activeId };
+          const activeId = courses.some((item) => item.id === state.activeId) ? state.activeId : (courses[0]?.id ?? "");
+          return { courses, activeId };
         }),
       importCourse: (entry) =>
         set((state) => {
@@ -138,28 +132,15 @@ export const useCms = create<CmsState>()(
           courses?: StudioCourse[];
           activeId?: string;
         };
-        if (saved.courses?.length) {
-          const activeId = saved.courses.some((item) => item.id === saved.activeId)
-            ? saved.activeId!
-            : saved.courses[0].id;
-          return {
-            ...current,
-            locale: saved.locale === "ja" ? "ja" : "zh",
-            updatedAt: saved.updatedAt ?? null,
-            courses: saved.courses.map((item) => ({ ...item, course: withLists(item.course) })),
-            activeId,
-          };
+        const locale = saved.locale === "ja" ? "ja" : "zh";
+        const courses = (saved.courses ?? [])
+          .filter((item) => item.id !== "n5")
+          .map((item) => ({ ...item, course: withLists(item.course) }));
+        if (courses.length) {
+          const activeId = courses.some((item) => item.id === saved.activeId) ? saved.activeId! : courses[0].id;
+          return { ...current, locale, updatedAt: saved.updatedAt ?? null, courses, activeId };
         }
-        if (saved.course) {
-          return {
-            ...current,
-            locale: saved.locale === "ja" ? "ja" : "zh",
-            updatedAt: saved.updatedAt ?? null,
-            courses: [{ id: "n5", title: { ja: "N5", zh: "N5" }, course: withLists(saved.course) }],
-            activeId: "n5",
-          };
-        }
-        return { ...current, locale: saved.locale === "ja" ? "ja" : "zh" };
+        return { ...current, locale, courses: [], activeId: "" };
       },
     },
   ),

@@ -14,7 +14,7 @@ This repository is already set to deploy from **main**, folder **/** (root). The
 
 Edit in the studio, then press **匯出課程**. The download is `course.json`.
 
-Each file in `contents/` is one course. The file name is the course id (`contents/n5.json` is the course `n5`). Add another file to add another course. Push `main`:
+Each file in `contents/` is one course. The file name is the course id (`contents/jlpt-n5-1.json` is the course `jlpt-n5-1`). Add another file to add another course. Push `main`:
 
 ```bash
 git clone https://github.com/karurosuma/kotoba.git

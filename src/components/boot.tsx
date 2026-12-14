@@ -29,7 +29,7 @@ export function AppBoot({ children }: { children: ReactNode }) {
       const studioIds = new Set(useCms.getState().courses.map((item) => item.id));
       const known =
         courseCatalog.some((entry) => entry.id === state.courseId) || studioIds.has(state.courseId);
-      if (!state.courseId || !known) {
+      if ((!state.courseId || !known) && courseCatalog[0]) {
         const id = courseCatalog[0].id;
         const slice = {
           words: state.words,
