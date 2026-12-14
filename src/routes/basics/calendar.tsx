@@ -3,7 +3,7 @@ import { useState } from "react";
 import { monthDays, months, weekdays } from "@/lib/basics";
 import { copy } from "@/lib/copy";
 import { L } from "@/lib/content/types";
-import { readNumber } from "@/lib/numbers";
+import { readHour, readNumber } from "@/lib/numbers";
 import { speakJapanese } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
 import { cn } from "@/lib/cn";
@@ -21,10 +21,65 @@ const seasons = [
   { jp: "冬", kana: "ふゆ", months: L("12–2月", "12–2月") },
 ];
 
+const funMinutes: { n: number; kana: string }[] = [
+  { n: 2, kana: "にふん" },
+  { n: 5, kana: "ごふん" },
+  { n: 7, kana: "ななふん" },
+  { n: 9, kana: "きゅうふん" },
+];
+
+const punMinutes: { n: number; kana: string; alt?: string }[] = [
+  { n: 1, kana: "いっぷん" },
+  { n: 3, kana: "さんぷん" },
+  { n: 4, kana: "よんぷん" },
+  { n: 6, kana: "ろっぷん" },
+  { n: 8, kana: "はっぷん", alt: "はちふん" },
+  { n: 10, kana: "じゅっぷん", alt: "じっぷん" },
+  { n: 30, kana: "さんじゅっぷん" },
+];
+
+function HourCell({
+  label,
+  kana,
+  spoken,
+  active,
+  onPick,
+  note,
+}: {
+  label: string;
+  kana: string;
+  spoken: string;
+  active: boolean;
+  onPick: () => void;
+  note?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onPick();
+        speakJapanese(spoken);
+      }}
+      className={cn(
+        "press flex aspect-square flex-col items-center justify-center rounded-lg border px-1",
+        active ? "border-accent bg-secondary" : "border-border bg-card",
+      )}
+    >
+      <span className="font-display text-xl leading-none tabular-nums">{label}</span>
+      <span lang="ja" className="mt-1 text-center text-[10px] leading-tight text-muted-foreground">
+        {kana}
+      </span>
+      {note ? <span lang="ja" className="text-[9px] text-muted-foreground">{note}</span> : null}
+    </button>
+  );
+}
+
 function CalendarPage() {
   const locale = useProgress((state) => state.locale);
   const [cursor, setCursor] = useState({ year: 2026, month: 11 });
   const [day, setDay] = useState(10);
+  const [mode, setMode] = useState<"12" | "24">("12");
+  const [picked, setPicked] = useState("7");
   const { year, month } = cursor;
   const first = new Date(year, month, 1).getDay();
   const count = new Date(year, month + 1, 0).getDate();
@@ -171,6 +226,121 @@ function CalendarPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-display text-2xl">{copy.basicsTime[locale]}</h2>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{copy.basicsTimeLead[locale]}</p>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={() => setMode("12")}
+            className={cn("press h-11 rounded-full border px-4 text-sm", mode === "12" ? "border-accent bg-secondary" : "border-border")}
+            aria-pressed={mode === "12"}
+          >
+            {copy.clock12[locale]}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("24")}
+            className={cn("press h-11 rounded-full border px-4 text-sm", mode === "24" ? "border-accent bg-secondary" : "border-border")}
+            aria-pressed={mode === "24"}
+          >
+            {copy.clock24[locale]}
+          </button>
+        </div>
+
+        {mode === "24" ? (
+          <div className="mt-8 grid max-w-lg grid-cols-4 gap-2 sm:grid-cols-6">
+            {Array.from({ length: 24 }, (_, hour) => {
+              const kana = `${readHour(hour)}じ`;
+              const id = `h${hour}`;
+              return (
+                <HourCell
+                  key={id}
+                  label={String(hour)}
+                  kana={kana}
+                  spoken={kana}
+                  active={picked === id}
+                  onPick={() => setPicked(id)}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-8 grid max-w-3xl gap-8 md:grid-cols-2">
+            {(["am", "pm"] as const).map((half) => (
+              <section key={half}>
+                <h3 className="font-display text-2xl">
+                  {copy[half][locale]}
+                  <span lang="ja" className="ml-2 text-base text-muted-foreground">
+                    {half === "am" ? "ごぜん" : "ごご"}
+                  </span>
+                </h3>
+                <div className="mt-3 grid grid-cols-4 gap-2">
+                  {Array.from({ length: 12 }, (_, index) => {
+                    const hour = index + 1;
+                    const kana = `${readHour(hour)}じ`;
+                    const id = `${half}${hour}`;
+                    return (
+                      <HourCell
+                        key={id}
+                        label={String(hour)}
+                        kana={kana}
+                        spoken={`${half === "am" ? "ごぜん" : "ごご"}${kana}`}
+                        active={picked === id}
+                        onPick={() => setPicked(id)}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-12 max-w-lg">
+          <h3 className="font-display text-2xl">{copy.timeMinute[locale]}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{copy.timeMinuteNote[locale]}</p>
+          <div className="mt-4 space-y-5">
+            <div>
+              <h4 lang="ja" className="text-sm text-muted-foreground">
+                {copy.minuteFun[locale]}
+              </h4>
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {funMinutes.map((item) => (
+                  <HourCell
+                    key={item.n}
+                    label={String(item.n)}
+                    kana={item.kana}
+                    spoken={item.kana}
+                    active={picked === `m${item.n}`}
+                    onPick={() => setPicked(`m${item.n}`)}
+                  />
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 lang="ja" className="text-sm text-muted-foreground">
+                {copy.minutePun[locale]}
+              </h4>
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {punMinutes.map((item) => (
+                  <HourCell
+                    key={item.n}
+                    label={String(item.n)}
+                    kana={item.kana}
+                    note={item.alt}
+                    spoken={item.kana}
+                    active={picked === `m${item.n}`}
+                    onPick={() => setPicked(`m${item.n}`)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">{copy.halfHour[locale]}</p>
+        </div>
       </section>
     </div>
   );

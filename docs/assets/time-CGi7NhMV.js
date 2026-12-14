@@ -1,0 +1,1 @@
+import{r as e}from"./useRouter-BOAPZDg1.js";import{t}from"./useNavigate-BOEbmq9s.js";var n=e();function r(){return(0,n.jsx)(t,{to:`/basics/calendar`,replace:!0})}export{r as component};
