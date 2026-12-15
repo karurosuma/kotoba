@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Library, Moon, Sun, Monitor, Type } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStudyCatalog } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
@@ -17,6 +17,13 @@ const links = [
   { to: "/assess", label: "navAssess", icon: ClipboardCheck },
 ] as const;
 
+const sectionActive = { includeSearch: false, includeHash: true } as const;
+const homeActive = { exact: true, includeSearch: false, includeHash: true } as const;
+
+function activeOptionsFor(to: string) {
+  return to === "/" ? homeActive : sectionActive;
+}
+
 function useOnline() {
   const [online, setOnline] = useState(true);
   useEffect(() => {
@@ -30,6 +37,26 @@ function useOnline() {
     };
   }, []);
   return online;
+}
+
+function useMounted() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
+
+function useMatchedIds() {
+  const joined = useRouterState({
+    select: (state) => state.matches.map((match) => match.routeId).join("\n"),
+  });
+  return joined ? joined.split("\n") : [];
+}
+
+function tabActive(ids: readonly string[], to: string) {
+  if (to === "/") return ids.includes("/");
+  return ids.some((id) => id === to || id.startsWith(`${to}/`));
 }
 
 function courseModule(pathname: string) {
@@ -114,19 +141,20 @@ function ThemeButton() {
   );
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({ onNavigate, ready }: { onNavigate?: () => void; ready: boolean }) {
   const locale = useProgress((state) => state.locale);
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const ids = useMatchedIds();
   return (
     <nav className="flex flex-col gap-1">
       {links.map((item) => {
-        const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+        const active = ready && tabActive(ids, item.to);
         const Icon = item.icon;
         return (
           <Link
             key={item.to}
             to={item.to}
             onClick={onNavigate}
+            activeOptions={activeOptionsFor(item.to)}
             className={cn(
               "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",
               active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground",
@@ -140,9 +168,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         to="/progress"
         onClick={onNavigate}
+        activeOptions={sectionActive}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",
-          pathname.startsWith("/progress")
+          ready && tabActive(ids, "/progress")
             ? "bg-secondary font-medium text-foreground"
             : "text-muted-foreground",
         )}
@@ -152,9 +181,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         to="/studio"
         onClick={onNavigate}
+        activeOptions={sectionActive}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",
-          pathname.startsWith("/studio") ? "bg-secondary font-medium text-foreground" : "text-muted-foreground",
+          ready && tabActive(ids, "/studio") ? "bg-secondary font-medium text-foreground" : "text-muted-foreground",
         )}
       >
         {copy.navStudio[locale]}
@@ -167,6 +197,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const locale = useProgress((state) => state.locale);
   const courseId = useProgress((state) => state.courseId);
   const online = useOnline();
+  const ids = useMatchedIds();
+  const ready = useMounted();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     document.documentElement.lang = locale === "ja" ? "ja" : "zh-Hant";
@@ -180,13 +212,13 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-background text-foreground">
       <div className="md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border px-4 py-6 md:flex">
-          <Link to="/" className="mb-8 block px-3">
+          <Link to="/" activeOptions={homeActive} className="mb-8 block px-3">
             <span className="font-display text-3xl leading-none">{copy.brandMark[locale]}</span>
             <span className="mt-1 block text-xs tracking-widest text-muted-foreground">
               {copy.brand[locale]}
             </span>
           </Link>
-          <NavLinks />
+          <NavLinks ready={ready} />
           <div className="mt-auto grid gap-2 px-1 pt-6">
             <CourseSelect className="w-full" />
             <div className="flex items-center gap-2">
@@ -197,7 +229,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </aside>
         <div className="min-w-0">
           <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 md:hidden">
-            <Link to="/" className="font-display text-2xl leading-none">
+            <Link to="/" activeOptions={homeActive} className="font-display text-2xl leading-none">
               {copy.brandMark[locale]}
             </Link>
             <div className="flex min-w-0 items-center gap-2">
@@ -222,12 +254,13 @@ export function Shell({ children }: { children: ReactNode }) {
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           {links.map((item) => {
-            const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+            const active = ready && tabActive(ids, item.to);
             const Icon = item.icon;
             return (
               <li key={item.to}>
                 <Link
                   to={item.to}
+                  activeOptions={activeOptionsFor(item.to)}
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center gap-1 text-xs",
                     active ? "font-medium text-foreground" : "text-muted-foreground",
