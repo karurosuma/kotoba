@@ -3,7 +3,7 @@ import { useState } from "react";
 import { KanaWriter } from "@/components/kana-writer";
 import { dakuten, gojuon, tsuAndN, yoon, type Kana } from "@/lib/basics";
 import { copy } from "@/lib/copy";
-import { speakJapanese, studyRate } from "@/lib/speak";
+import { speakJapanese } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
 import { cn } from "@/lib/cn";
 
@@ -54,12 +54,12 @@ function KanaPage() {
   function pick(kana: Kana) {
     setPicked(kana);
     setRun((value) => value + 1);
-    speakJapanese(kana.hira, studyRate);
+    speakJapanese(kana.hira);
   }
 
   function replay() {
     setRun((value) => value + 1);
-    speakJapanese(picked.hira, studyRate);
+    speakJapanese(picked.hira);
   }
 
   const glyph = kata ? picked.kata : picked.hira;

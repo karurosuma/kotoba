@@ -1,7 +1,7 @@
 import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
-import { speakJapanese, studyRate } from "@/lib/speak";
+import { speakJapanese } from "@/lib/speak";
 import type { WordForm } from "@/lib/content/types";
 import { adjectiveKind, verbVoice } from "@/lib/content/classify";
 import { masteryLevel, useProgress, type Grade } from "@/lib/store";
@@ -90,7 +90,7 @@ function WordPage() {
         <Mastery level={masteryLevel(stat)} />
         <button
           type="button"
-          onClick={() => speakJapanese(word.kana, studyRate)}
+          onClick={() => speakJapanese(word.kana)}
           className="press h-11 rounded-full border border-border px-4 text-sm"
         >
           {copy.listen[locale]}
@@ -139,7 +139,7 @@ function WordPage() {
               <p className="mt-2 text-sm">{example.gloss[locale]}</p>
               <button
                 type="button"
-                onClick={() => speakJapanese(example.jp, studyRate)}
+                onClick={() => speakJapanese(example.jp)}
                 className="mt-2 text-sm text-muted-foreground underline-offset-4 hover:underline"
               >
                 {copy.listen[locale]}
