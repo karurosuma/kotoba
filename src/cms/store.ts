@@ -1,8 +1,16 @@
+import { use } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Locale, Localized } from "@/lib/content/types";
-import { blankCourse, courseById, courseCatalog, isCourseId, type Course, type CourseEntry } from "./model";
-import { useProgress } from "@/lib/store";
+import {
+  blankCourse,
+  courseCatalog,
+  isCourseId,
+  loadPublishedCourse,
+  type Course,
+  type CourseEntry,
+} from "./model";
+import { useProgress, useProgressHydrated } from "@/lib/store";
 
 export type StudioCourse = {
   id: string;
@@ -105,12 +113,16 @@ export const useCms = create<CmsState>()(
             : [...state.courses, entry];
           return { courses, activeId: entry.id, updatedAt: new Date().toISOString() };
         }),
-      resetCourse: () =>
-        set((state) => {
-          const published = courseCatalog.find((item) => item.id === state.activeId);
-          const course = published ? structuredClone(published.course) : blankCourse();
-          return touch(state.activeId, state.courses, () => course, new Date().toISOString());
-        }),
+      resetCourse: () => {
+        const id = useCms.getState().activeId;
+        void loadPublishedCourse(id).then((published) => {
+          const course = courseCatalog.some((item) => item.id === id) ? structuredClone(published.course) : blankCourse();
+          useCms.setState((state) => {
+            if (state.activeId !== id) return state;
+            return touch(id, state.courses, () => course, new Date().toISOString());
+          });
+        });
+      },
       updateCourse: (recipe) =>
         set((state) => touch(state.activeId, state.courses, recipe, new Date().toISOString())),
     }),
@@ -164,14 +176,26 @@ export function useStudyCatalog(): { id: string; title: Localized }[] {
   ];
 }
 
+const unloaded = { id: "", title: { ja: "", zh: "" }, course: blankCourse() };
+const unloadedPromise = Promise.resolve(unloaded);
+
 export function useCourseEntry(): CourseEntry {
   const courseId = useProgress((state) => state.courseId);
   const courses = useCms((state) => state.courses);
-  const published = courseCatalog.find((entry) => entry.id === courseId);
-  if (published) return published;
+  const hydrated = useProgressHydrated();
+  const publishedId = !hydrated
+    ? ""
+    : courseCatalog.some((entry) => entry.id === courseId)
+      ? courseId
+      : courses.some((item) => item.id === courseId)
+        ? ""
+        : (courseCatalog[0]?.id ?? "");
+  const loaded = use(publishedId ? loadPublishedCourse(publishedId) : unloadedPromise);
+  if (!hydrated) return { ...unloaded, id: courseId };
+  if (publishedId && courseCatalog.some((entry) => entry.id === courseId)) return loaded;
   const local = courses.find((item) => item.id === courseId);
   if (local) return { id: local.id, title: local.title, course: withLists(local.course) };
-  return courseById(courseId);
+  return publishedId ? loaded : unloaded;
 }
 
 export function useCourse() {

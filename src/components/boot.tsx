@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { courseCatalog } from "@/cms/model";
 import { useCms } from "@/cms/store";
-import { useProgress, type ThemeMode } from "@/lib/store";
+import { useProgress, markProgressHydrated, type ThemeMode } from "@/lib/store";
 
 function applyTheme(theme: ThemeMode) {
   const dark =
@@ -50,7 +50,10 @@ export function AppBoot({ children }: { children: ReactNode }) {
           attempts: active.attempts,
         });
       }
-      if (!cancelled) setReady(true);
+      if (!cancelled) {
+        markProgressHydrated();
+        setReady(true);
+      }
     })();
     return () => {
       cancelled = true;

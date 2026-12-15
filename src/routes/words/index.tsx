@@ -124,7 +124,7 @@ function WordsPage() {
       ) : (
         <ul className="mt-2 divide-y divide-border border-y border-border">
           {visible.map((word) => (
-            <li key={word.id}>
+            <li key={word.id} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 4.5rem" }}>
               <Link to="/words/$wordId" params={{ wordId: word.id }} className="flex min-h-16 items-center gap-4 py-3">
                 <span lang="ja" className="w-24 shrink-0 font-display text-3xl">
                   {word.kanji}

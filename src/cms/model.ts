@@ -1,11 +1,10 @@
 import { z } from "zod";
-import { articles, type Article } from "@/lib/content/articles";
-import { assessments, type Assessment } from "@/lib/content/assessments";
-import { grammarPoints, type GrammarPoint } from "@/lib/content/grammar";
-import { particles, type Particle } from "@/lib/content/particles";
-import { sentenceDrills } from "@/lib/content/sentences";
-import { words } from "@/lib/content/words";
+import type { Article } from "@/lib/content/articles";
+import type { Assessment } from "@/lib/content/assessments";
+import type { GrammarPoint } from "@/lib/content/grammar";
+import type { Particle } from "@/lib/content/particles";
 import type { Example, Localized, Question, Word } from "@/lib/content/types";
+import { courseIndex } from "virtual:kotoba-catalog";
 
 export type Course = {
   words: Word[];
@@ -129,14 +128,22 @@ export function emptyLocalized(): Localized {
   return { ja: "", zh: "" };
 }
 
-export function seedFromModules(): Course {
+export async function seedFromModules(): Promise<Course> {
+  const [wordMod, grammarMod, particleMod, articleMod, sentenceMod, assessmentMod] = await Promise.all([
+    import("@/lib/content/words"),
+    import("@/lib/content/grammar"),
+    import("@/lib/content/particles"),
+    import("@/lib/content/articles"),
+    import("@/lib/content/sentences"),
+    import("@/lib/content/assessments"),
+  ]);
   return {
-    words: structuredClone(words),
-    grammar: structuredClone(grammarPoints),
-    particles: structuredClone(particles),
-    articles: structuredClone(articles),
-    sentences: structuredClone(sentenceDrills),
-    assessments: structuredClone(assessments),
+    words: structuredClone(wordMod.words),
+    grammar: structuredClone(grammarMod.grammarPoints),
+    particles: structuredClone(particleMod.particles),
+    articles: structuredClone(articleMod.articles),
+    sentences: structuredClone(sentenceMod.sentenceDrills),
+    assessments: structuredClone(assessmentMod.assessments),
   };
 }
 
@@ -146,16 +153,37 @@ export type CourseEntry = {
   course: Course;
 };
 
-const publishedFiles = import.meta.glob("../../contents/*.json", {
-  eager: true,
+const courseLoaders = import.meta.glob("../../contents/*.json", {
   import: "default",
-}) as Record<string, unknown>;
+}) as Record<string, () => Promise<unknown>>;
 
-function idFromFile(path: string, explicit: string | undefined) {
+const loaderByFile = new Map<string, () => Promise<unknown>>();
+for (const [path, load] of Object.entries(courseLoaders)) {
   const file = path.split("/").pop() ?? path;
-  const stem = file.replace(/\.json$/i, "");
-  return (explicit || stem).trim().toLowerCase();
+  loaderByFile.set(file, load);
 }
+
+function catalogEntries() {
+  const entries = courseIndex.map((item) => ({ ...item }));
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(entry.id)) {
+      throw new Error(`${entry.file}: course id must be letters, numbers, and hyphens`);
+    }
+    if (seen.has(entry.id)) throw new Error(`Two course files use the id "${entry.id}"`);
+    seen.add(entry.id);
+  }
+  entries.sort((a, b) => a.id.localeCompare(b.id));
+  return entries;
+}
+
+const catalog = catalogEntries();
+
+/** Published courses, id and title only. Bodies load through `loadPublishedCourse`. */
+export const courseCatalog: { id: string; title: Localized }[] = catalog.map(({ id, title }) => ({ id, title }));
+
+const fileById = new Map(catalog.map((entry) => [entry.id, entry.file]));
+const coursePending = new Map<string, Promise<CourseEntry>>();
 
 function issueText(path: string, error: z.ZodError) {
   const detail = error.issues
@@ -165,46 +193,38 @@ function issueText(path: string, error: z.ZodError) {
   return `${path} is not a Kotoba course export. ${detail}`;
 }
 
-function completeCourse(course: z.infer<typeof courseSchema>): Course {
-  const seed = seedFromModules();
+async function finishCourse(file: string, raw: unknown): Promise<Course> {
+  const parsed = courseFileSchema.safeParse(raw);
+  if (!parsed.success) throw new Error(issueText(file, parsed.error));
+  const course = parsed.data.course;
+  const particles =
+    course.particles ?? structuredClone((await import("@/lib/content/particles")).particles);
+  const articles = course.articles ?? structuredClone((await import("@/lib/content/articles")).articles);
   return {
     words: course.words,
     grammar: course.grammar,
-    particles: course.particles ?? seed.particles,
-    articles: course.articles ?? seed.articles,
+    particles,
+    articles,
     sentences: course.sentences,
     assessments: course.assessments,
   };
 }
 
-/** Every JSON file in contents/. The file name is the course id unless the file sets one. */
-export function loadCatalog(): CourseEntry[] {
-  const entries = Object.entries(publishedFiles).map(([path, raw]) => {
-    const parsed = courseFileSchema.safeParse(raw);
-    if (!parsed.success) throw new Error(issueText(path, parsed.error));
-    const id = idFromFile(path, parsed.data.id);
-    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) {
-      throw new Error(`${path}: course id must be letters, numbers, and hyphens`);
-    }
-    const title = parsed.data.title ?? { ja: id, zh: id };
-    return { id, title, course: completeCourse(parsed.data.course) };
-  });
-  const seen = new Set<string>();
-  for (const entry of entries) {
-    if (seen.has(entry.id)) throw new Error(`Two course files use the id "${entry.id}"`);
-    seen.add(entry.id);
+/** Load one published course. Repeated calls share the same promise. */
+export function loadPublishedCourse(id: string): Promise<CourseEntry> {
+  const pending = coursePending.get(id);
+  if (pending) return pending;
+  const file = fileById.get(id);
+  const load = file ? loaderByFile.get(file) : undefined;
+  const title = courseCatalog.find((entry) => entry.id === id)?.title ?? { ja: id, zh: id };
+  if (!file || !load) {
+    const task = Promise.resolve({ id, title, course: blankCourse() });
+    coursePending.set(id, task);
+    return task;
   }
-  entries.sort((a, b) => a.id.localeCompare(b.id));
-  return entries;
-}
-
-export const courseCatalog = loadCatalog();
-
-export function courseById(id: string): CourseEntry {
-  return (
-    courseCatalog.find((entry) => entry.id === id) ??
-    courseCatalog[0] ?? { id: "", title: { ja: "", zh: "" }, course: blankCourse() }
-  );
+  const task = load().then(async (raw) => ({ id, title, course: await finishCourse(file, raw) }));
+  coursePending.set(id, task);
+  return task;
 }
 
 export function blankExample(): Example {

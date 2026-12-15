@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Library, Moon, Sun, Monitor, Type } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, Suspense, type ReactNode } from "react";
 import { useStudyCatalog } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
@@ -244,7 +244,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </p>
           )}
           <main key={`${pathname}:${courseId}`} className="page-enter mx-auto w-full max-w-5xl px-4 pt-6 pb-nav md:px-8 md:pt-10 md:pb-16">
-            {children}
+            <Suspense fallback={null}>{children}</Suspense>
           </main>
         </div>
       </div>

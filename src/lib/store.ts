@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { useSyncExternalStore } from "react";
 import { courseCatalog } from "@/cms/model";
 import type { Locale } from "./content/types";
 
@@ -34,6 +35,27 @@ type CourseSlice = {
 };
 
 const defaultCourseId = courseCatalog[0]?.id ?? "";
+
+let progressHydrated = false;
+const progressListeners = new Set<() => void>();
+
+/** Called once progress has been read from this browser, so course bodies load for the saved course. */
+export function markProgressHydrated() {
+  if (progressHydrated) return;
+  progressHydrated = true;
+  for (const listener of progressListeners) listener();
+}
+
+export function useProgressHydrated() {
+  return useSyncExternalStore(
+    (listener) => {
+      progressListeners.add(listener);
+      return () => progressListeners.delete(listener);
+    },
+    () => progressHydrated,
+    () => false,
+  );
+}
 
 type ProgressState = {
   locale: Locale;
