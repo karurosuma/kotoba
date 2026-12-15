@@ -143,6 +143,42 @@ function ThemeButton() {
   );
 }
 
+function PackMeter({ done, total, label }: { done: number; total: number; label: string }) {
+  const width = total > 0 ? `${Math.min(100, (done / total) * 100)}%` : "0%";
+  return (
+    <div
+      className="mt-2 h-1 overflow-hidden rounded-full bg-secondary"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={done}
+      aria-label={label}
+    >
+      <div className="h-full bg-accent" style={{ width }} />
+    </div>
+  );
+}
+
+function FirstLoadPack() {
+  const locale = useProgress((state) => state.locale);
+  const pack = useOfflinePack();
+  if (!pack.show) return null;
+  if (pack.phase === "partial") {
+    return (
+      <p className="border-b border-border px-4 py-3 text-sm text-muted-foreground md:px-8">{copy.packPartial[locale]}</p>
+    );
+  }
+  if (pack.phase !== "saving" || pack.total < 1) return null;
+  return (
+    <div className="border-b border-border px-4 py-3 md:px-8">
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {copy.packSaving[locale]} {pack.done}/{pack.total}
+      </p>
+      <PackMeter done={pack.done} total={pack.total} label={copy.packSaving[locale]} />
+    </div>
+  );
+}
+
 function SettingsButton({ placement }: { placement: "up" | "down" }) {
   const locale = useProgress((state) => state.locale);
   const pack = useOfflinePack();
@@ -215,6 +251,9 @@ function SettingsButton({ placement }: { placement: "up" | "down" }) {
         >
           <p className="text-sm font-medium text-foreground">{copy.settings[locale]}</p>
           {note ? <p className="mt-2 text-sm text-muted-foreground">{note}</p> : null}
+          {pack.phase === "saving" && pack.total > 0 ? (
+            <PackMeter done={pack.done} total={pack.total} label={copy.packSaving[locale]} />
+          ) : null}
           <Button
             variant="outline"
             className="mt-3 w-full"
@@ -346,6 +385,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {copy.offline[locale]}
             </p>
           )}
+          <FirstLoadPack />
           <main key={`${pathname}:${courseId}`} className="page-enter mx-auto w-full max-w-5xl px-4 pt-6 pb-nav md:px-8 md:pt-10 md:pb-16">
             <Suspense fallback={null}>{children}</Suspense>
           </main>

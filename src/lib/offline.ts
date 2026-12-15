@@ -10,11 +10,13 @@ export type OfflinePack = {
   phase: "idle" | "saving" | "saved" | "partial";
   done: number;
   total: number;
+  /** Page progress: the first pack, or this pass had to download a file. */
+  show: boolean;
 };
 
 type VersionFile = { id: string; files: string[] };
 
-const idlePack: OfflinePack = { phase: "idle", done: 0, total: 0 };
+const idlePack: OfflinePack = { phase: "idle", done: 0, total: 0, show: false };
 let pack: OfflinePack = idlePack;
 const listeners = new Set<() => void>();
 let tail: Promise<void> = Promise.resolve();
@@ -81,35 +83,39 @@ async function fetchRemoteVersion(): Promise<VersionFile | null> {
   return { id: body.id, files };
 }
 
-async function putUrl(cache: Cache, url: string) {
+async function putUrl(cache: Cache, url: string): Promise<"hit" | "ok" | "fail"> {
   const hit = await cache.match(url);
-  if (hit) return true;
+  if (hit) return "hit";
   const response = await fetch(url);
-  if (!response.ok) return false;
+  if (!response.ok) return "fail";
   await cache.put(url, response);
-  return true;
+  return "ok";
 }
 
 async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> {
   if (!("caches" in window)) return "partial";
   const base = appBase();
   const cache = await caches.open(OFFLINE_CACHE);
+  let show = !readBuild();
   let done = 0;
-  emit({ phase: "saving", done, total: version.files.length });
+  const report = (phase: OfflinePack["phase"]) => emit({ phase, done, total: version.files.length, show });
+  report("saving");
   let failed = false;
   for (const file of version.files) {
     const url = new URL(file, base).href;
     try {
-      const ok = await putUrl(cache, url);
-      if (!ok) failed = true;
+      const result = await putUrl(cache, url);
+      if (result !== "hit") show = true;
+      if (result === "fail") failed = true;
     } catch {
       failed = true;
+      show = true;
     }
     done += 1;
-    emit({ phase: "saving", done, total: version.files.length });
+    report("saving");
   }
   if (failed) {
-    emit({ phase: "partial", done, total: version.files.length });
+    report("partial");
     return "partial";
   }
   if (readBuild() !== version.id) {
@@ -125,7 +131,7 @@ async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> 
       const root = await fetch(rootBust, { cache: "no-store" });
       if (root.ok) await cache.put(base.href, root);
     } catch {
-      emit({ phase: "partial", done, total: version.files.length });
+      report("partial");
       return "partial";
     }
   }
@@ -143,7 +149,7 @@ async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> 
     /* navigation can still use a document cached earlier */
   }
   writeBuild(version.id);
-  emit({ phase: "saved", done, total: version.files.length });
+  report("saved");
   return "saved";
 }
 
@@ -175,8 +181,8 @@ export function startOfflineSave() {
         if (!version) return;
         await storeVersion(version);
       } catch {
-        if (pack.phase === "saving") emit({ phase: "partial", done: pack.done, total: pack.total });
-        else if (readBuild()) emit({ phase: "saved", done: pack.done, total: pack.total });
+        if (pack.phase === "saving") emit({ phase: "partial", done: pack.done, total: pack.total, show: pack.show });
+        else if (readBuild()) emit({ phase: "saved", done: pack.done, total: pack.total, show: false });
       }
     });
   };
@@ -189,7 +195,7 @@ export function startOfflineSave() {
   };
   if (!navigator.onLine) {
     window.addEventListener("online", kick, { once: true });
-    if (readBuild()) emit({ phase: "saved", done: 0, total: 0 });
+    if (readBuild()) emit({ phase: "saved", done: 0, total: 0, show: false });
     return;
   }
   kick();
