@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
 import { checkForUpdate, useOfflinePack, type UpdateResult } from "@/lib/offline";
+import { revision } from "@/lib/revision";
 import { useProgress, type ThemeMode } from "@/lib/store";
 import type { Locale } from "@/lib/content/types";
 
@@ -352,12 +353,17 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-background text-foreground">
       <div className="md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="sticky top-0 z-30 hidden h-dvh flex-col border-r border-border px-4 py-6 md:flex">
-          <Link to="/" activeOptions={homeActive} className="mb-8 block px-3">
-            <span className="font-display text-3xl leading-none">{copy.brandMark[locale]}</span>
-            <span className="mt-1 block text-xs tracking-widest text-muted-foreground">
-              {copy.brand[locale]}
-            </span>
-          </Link>
+          <div className="mb-8 px-3">
+            <Link to="/" activeOptions={homeActive} className="block">
+              <span className="font-display text-3xl leading-none">{copy.brandMark[locale]}</span>
+              <span className="mt-1 block text-xs tracking-widest text-muted-foreground">
+                {copy.brand[locale]}
+              </span>
+            </Link>
+            {revision ? (
+              <p className="mt-1 text-xs tracking-widest text-muted-foreground">{revision}</p>
+            ) : null}
+          </div>
           <NavLinks ready={ready} />
           <div className="mt-auto grid gap-2 px-1 pt-6">
             <CourseSelect className="w-full" />
@@ -370,9 +376,14 @@ export function Shell({ children }: { children: ReactNode }) {
         </aside>
         <div className="min-w-0">
           <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 md:hidden">
-            <Link to="/" activeOptions={homeActive} className="font-display text-2xl leading-none">
-              {copy.brandMark[locale]}
-            </Link>
+            <div>
+              <Link to="/" activeOptions={homeActive} className="font-display text-2xl leading-none">
+                {copy.brandMark[locale]}
+              </Link>
+              {revision ? (
+                <p className="mt-1 text-xs tracking-widest text-muted-foreground">{revision}</p>
+              ) : null}
+            </div>
             <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
               <CourseSelect className="w-28 shrink-0" />
               <LocaleSelect />
