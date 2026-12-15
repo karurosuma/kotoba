@@ -83,17 +83,47 @@ async function fetchRemoteVersion(): Promise<VersionFile | null> {
   return { id: body.id, files };
 }
 
+async function storeResponse(cache: Cache, url: string, response: Response) {
+  const headers = new Headers(response.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  headers.delete("vary");
+  const body = await response.blob();
+  await cache.put(url, new Response(body, { status: response.status, statusText: response.statusText, headers }));
+}
+
 async function putUrl(cache: Cache, url: string): Promise<"hit" | "ok" | "fail"> {
-  const hit = await cache.match(url);
-  if (hit) return "hit";
-  const response = await fetch(url);
+  try {
+    if (await cache.match(url)) return "hit";
+  } catch {
+    /* iOS can throw on a damaged entry. Replace it. */
+  }
+  const response = await fetch(url, { cache: "reload" });
   if (!response.ok) return "fail";
-  await cache.put(url, response);
+  await storeResponse(cache, url, response);
   return "ok";
+}
+
+function isQuota(error: unknown) {
+  return error instanceof DOMException && (error.name === "QuotaExceededError" || error.code === 22);
+}
+
+async function pruneAssets(cache: Cache, base: URL, files: string[]) {
+  const keep = new Set(files.map((file) => new URL(file, base).href));
+  for (const request of await cache.keys()) {
+    const path = new URL(request.url).pathname;
+    if (!path.includes("/assets/") || keep.has(request.url)) continue;
+    await cache.delete(request);
+  }
 }
 
 async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> {
   if (!("caches" in window)) return "partial";
+  try {
+    await navigator.storage?.persist?.();
+  } catch {
+    /* iOS may refuse persistence. The save still continues. */
+  }
   const base = appBase();
   const cache = await caches.open(OFFLINE_CACHE);
   let show = !readBuild();
@@ -103,14 +133,19 @@ async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> 
   let failed = false;
   for (const file of version.files) {
     const url = new URL(file, base).href;
+    let result: "hit" | "ok" | "fail" = "fail";
     try {
-      const result = await putUrl(cache, url);
-      if (result !== "hit") show = true;
-      if (result === "fail") failed = true;
-    } catch {
-      failed = true;
-      show = true;
+      result = await putUrl(cache, url);
+    } catch (error) {
+      try {
+        if (isQuota(error) && runningBuild() === version.id) await pruneAssets(cache, base, version.files);
+        result = await putUrl(cache, url);
+      } catch {
+        result = "fail";
+      }
     }
+    if (result !== "hit") show = true;
+    if (result === "fail") failed = true;
     done += 1;
     report("saving");
   }
@@ -123,24 +158,27 @@ async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> 
       const index = new URL("index.html", base);
       const bust = new URL(index.href);
       bust.searchParams.set("check", String(Date.now()));
-      const shell = await fetch(bust, { cache: "no-store" });
+      const shell = await fetch(bust, { cache: "reload" });
       if (!shell.ok) throw new Error("shell");
-      await cache.put(index.href, shell);
-      const rootBust = new URL(base.href);
-      rootBust.searchParams.set("check", String(Date.now()));
-      const root = await fetch(rootBust, { cache: "no-store" });
-      if (root.ok) await cache.put(base.href, root);
+      await storeResponse(cache, index.href, shell);
+      try {
+        const rootBust = new URL(base.href);
+        rootBust.searchParams.set("check", String(Date.now()));
+        const root = await fetch(rootBust, { cache: "reload" });
+        if (root.ok) await storeResponse(cache, base.href, root);
+      } catch {
+        /* index.html is enough for an offline open */
+      }
     } catch {
       report("partial");
       return "partial";
     }
   }
   if (runningBuild() === version.id) {
-    const keep = new Set(version.files.map((file) => new URL(file, base).href));
-    for (const request of await cache.keys()) {
-      const path = new URL(request.url).pathname;
-      if (!path.includes("/assets/") || keep.has(request.url)) continue;
-      await cache.delete(request);
+    try {
+      await pruneAssets(cache, base, version.files);
+    } catch {
+      /* old files can stay until a later save */
     }
   }
   try {

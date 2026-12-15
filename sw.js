@@ -69,7 +69,6 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.endsWith("/sw.js")) return;
 
   if (request.cache === "no-store" || request.cache === "reload" || url.searchParams.has("check")) {
-    event.respondWith(fetch(request));
     return;
   }
 

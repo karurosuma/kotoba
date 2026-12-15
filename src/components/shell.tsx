@@ -184,9 +184,23 @@ function SettingsButton({ placement }: { placement: "up" | "down" }) {
   const locale = useProgress((state) => state.locale);
   const pack = useOfflinePack();
   const rootRef = useRef<HTMLDivElement>(null);
+  const openedAt = useRef(0);
   const [open, setOpen] = useState(false);
+  const [box, setBox] = useState<{ top: number; left: number } | null>(null);
   const [status, setStatus] = useState<UpdateResult | "checking" | "idle">("idle");
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  const place = () => {
+    const node = rootRef.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    const width = 256;
+    const margin = 8;
+    let left = placement === "down" ? rect.right - width : rect.left;
+    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+    const top = placement === "down" ? rect.bottom + margin : rect.top - margin;
+    setBox({ top, left });
+  };
 
   useEffect(() => {
     setOpen(false);
@@ -194,7 +208,9 @@ function SettingsButton({ placement }: { placement: "up" | "down" }) {
 
   useEffect(() => {
     if (!open) return;
+    place();
     const onPointer = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && Date.now() - openedAt.current < 700) return;
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
@@ -202,11 +218,15 @@ function SettingsButton({ placement }: { placement: "up" | "down" }) {
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
     };
-  }, [open]);
+  }, [open, placement]);
 
   const note =
     pack.phase === "saving"
@@ -230,25 +250,36 @@ function SettingsButton({ placement }: { placement: "up" | "down" }) {
               : "";
 
   return (
-    <div className="relative shrink-0" ref={rootRef}>
+    <div
+      className="relative shrink-0"
+      ref={rootRef}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
       <button
         type="button"
         aria-label={copy.settings[locale]}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          openedAt.current = Date.now();
+          place();
+          setOpen((value) => !value);
+        }}
+        style={{ touchAction: "manipulation" }}
         className="press inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <Settings className="size-4" aria-hidden="true" />
       </button>
-      {open ? (
+      {open && box ? (
         <div
           role="dialog"
           aria-label={copy.settings[locale]}
-          className={cn(
-            "absolute z-30 w-64 border border-border bg-card p-4",
-            placement === "up" ? "bottom-full left-0 mb-2" : "top-full right-0 mt-2",
-          )}
+          className="fixed z-30 w-64 border border-border bg-card p-4"
+          style={{
+            top: box.top,
+            left: box.left,
+            transform: placement === "up" ? "translateY(-100%)" : undefined,
+          }}
         >
           <p className="text-sm font-medium text-foreground">{copy.settings[locale]}</p>
           {note ? <p className="mt-2 text-sm text-muted-foreground">{note}</p> : null}
@@ -384,9 +415,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 <p className="mt-1 text-xs tracking-widest text-muted-foreground">{revision}</p>
               ) : null}
             </div>
-            <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
-              <CourseSelect className="w-28 shrink-0" />
-              <LocaleSelect />
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+                <CourseSelect className="w-28 shrink-0" />
+                <LocaleSelect />
+              </div>
               <ThemeButton />
               <SettingsButton placement="down" />
             </div>
