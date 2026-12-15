@@ -36,7 +36,13 @@ function Cell({
       )}
       aria-pressed={active}
     >
-      <span lang="ja" className="font-display text-2xl leading-none">
+      <span
+        lang="ja"
+        className={cn(
+          "font-display leading-none whitespace-nowrap",
+          glyph.length > 1 ? "text-[clamp(0.95rem,4.2vw,1.5rem)]" : "text-2xl",
+        )}
+      >
         {glyph}
       </span>
       {romaji ? <span className="mt-1 text-xs text-muted-foreground">{kana.romaji}</span> : null}
@@ -130,10 +136,22 @@ function KanaPage() {
 
       <section className="mt-10">
         <h2 className="font-display text-2xl">{copy.kanaYoon[locale]}</h2>
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {yoon.map((kana) => (
-            <Cell key={kana.hira} kana={kana} kata={kata} romaji={romaji} active={picked.hira === kana.hira} onPick={pick} />
-          ))}
+        <div className="mt-3 grid grid-cols-5 gap-2">
+          {yoon.flatMap((kana, index) => {
+            const slot = index % 3;
+            const cell = (
+              <Cell
+                key={kana.hira}
+                kana={kana}
+                kata={kata}
+                romaji={romaji}
+                active={picked.hira === kana.hira}
+                onPick={pick}
+              />
+            );
+            if (slot === 0) return [cell];
+            return [<span key={`${kana.hira}-gap`} />, cell];
+          })}
         </div>
       </section>
     </div>

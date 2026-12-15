@@ -1,1 +1,0 @@
-function e(e){if(typeof window>`u`||!window.speechSynthesis)return;window.speechSynthesis.cancel();let t=new SpeechSynthesisUtterance(e);t.lang=`ja-JP`,t.rate=.5,window.speechSynthesis.speak(t)}export{e as t};

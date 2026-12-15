@@ -262,6 +262,7 @@ export const copy = {
   hideKana: t("読みを隠す", "隱藏讀音"),
   showGloss: t("訳を見る", "顯示翻譯"),
   hideGloss: t("訳を隠す", "隱藏翻譯"),
+  stopListen: t("止める", "停止"),
   prevArticle: t("前の文章", "上一篇"),
   nextArticle: t("次の文章", "下一篇"),
   gloss: t("意味", "意思"),

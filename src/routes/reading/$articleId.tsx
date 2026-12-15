@@ -1,7 +1,8 @@
 import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
+import { speakJapaneseParts, stopJapanese } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
 import { QuizRunner } from "@/components/quiz";
 import { quietLinkClass } from "@/components/ui";
@@ -18,6 +19,8 @@ function ArticlePage() {
   const markArticle = useProgress((state) => state.markArticle);
   const [showKana, setShowKana] = useState(false);
   const [showGloss, setShowGloss] = useState(false);
+  const [hearing, setHearing] = useState<"all" | number | null>(null);
+  const hearId = useRef(0);
 
   if (!item) return <Navigate to="/reading" replace />;
 
@@ -26,6 +29,24 @@ function ArticlePage() {
   const next = index >= 0 && index < articles.length - 1 ? articles[index + 1] : undefined;
   const letters = item.paragraphs.reduce((sum, paragraph) => sum + paragraph.jp.length, 0);
   const minutes = Math.max(1, Math.round(letters / 400));
+
+  function spoken(paragraph: { jp: string; kana: string }) {
+    return paragraph.kana || paragraph.jp;
+  }
+
+  function listen(key: "all" | number, parts: string[]) {
+    if (hearing === key) {
+      hearId.current += 1;
+      stopJapanese();
+      setHearing(null);
+      return;
+    }
+    const id = ++hearId.current;
+    setHearing(key);
+    speakJapaneseParts(parts, () => {
+      if (hearId.current === id) setHearing(null);
+    });
+  }
 
   return (
     <article className="mx-auto max-w-2xl">
@@ -66,6 +87,14 @@ function ArticlePage() {
         >
           {showGloss ? copy.hideGloss[locale] : copy.showGloss[locale]}
         </button>
+        <button
+          type="button"
+          aria-pressed={hearing === "all"}
+          onClick={() => listen("all", item.paragraphs.map(spoken))}
+          className={`press min-h-11 rounded-full border border-border px-4 text-sm ${hearing === "all" ? "bg-secondary" : "bg-card"}`}
+        >
+          {hearing === "all" ? copy.stopListen[locale] : copy.listen[locale]}
+        </button>
       </div>
 
       <div className="mx-auto mt-10 max-w-xl bg-card px-5 py-10 sm:px-10 sm:py-14">
@@ -75,6 +104,13 @@ function ArticlePage() {
           const rest = paragraph.jp.slice(1);
           return (
             <section key={paragraph.jp} className="clear-both mb-12 flow-root last:mb-0">
+              <button
+                type="button"
+                onClick={() => listen(paragraphIndex, [spoken(paragraph)])}
+                className="mb-3 min-h-11 text-sm text-muted-foreground"
+              >
+                {hearing === paragraphIndex ? copy.stopListen[locale] : copy.listen[locale]}
+              </button>
               <p lang="ja" className="font-display text-[1.45rem] leading-[1.95] tracking-wide">
                 {lead ? (
                   <span className="float-left mt-1 mr-3 font-display text-6xl leading-none">{first}</span>
