@@ -1,48 +1,64 @@
-const CACHE = "kotoba-v1";
+const CACHE = "kotoba-v2";
+
+function scopeUrl(path) {
+  return new URL(path, self.registration.scope);
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(["/"]))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      try {
+        const cache = await caches.open(CACHE);
+        await cache.add(scopeUrl("index.html"));
+      } catch {
+        /* The page fills the shell cache after it starts. */
+      }
+      await self.skipWaiting();
+    })(),
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim()),
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+      await self.clients.claim();
+    })(),
   );
 });
 
-async function networkFirst(request) {
+function isAsset(pathname) {
+  return pathname.includes("/assets/");
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) await cache.put(request, response.clone());
+  return response;
+}
+
+async function networkFirst(request, navigation) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok) await cache.put(request, response.clone());
     return response;
   } catch {
     const cached = await cache.match(request);
     if (cached) return cached;
-    const home = await cache.match("/");
-    if (home) return home;
-    return new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } });
+    if (navigation) {
+      const shell = (await cache.match(scopeUrl("index.html"))) || (await cache.match(self.registration.scope));
+      if (shell) return shell;
+    }
+    return new Response("オフライン", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
   }
-}
-
-async function staleWhileRevalidate(request) {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(request);
-  const fetching = fetch(request)
-    .then((response) => {
-      if (response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => cached);
-  return cached || fetching;
 }
 
 self.addEventListener("fetch", (event) => {
@@ -50,21 +66,22 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("/sw.js")) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request));
+  if (request.cache === "no-store" || request.cache === "reload" || url.searchParams.has("check")) {
+    event.respondWith(fetch(request));
     return;
   }
 
-  const asset =
-    url.pathname.startsWith("/assets/") ||
-    url.pathname.endsWith(".css") ||
-    url.pathname.endsWith(".js") ||
-    url.pathname.endsWith(".woff2") ||
-    url.pathname.endsWith(".svg") ||
-    url.pathname.endsWith(".png") ||
-    url.pathname.endsWith(".jpg");
-  if (asset && url.pathname !== "/sw.js") {
-    event.respondWith(staleWhileRevalidate(request));
+  if (request.mode === "navigate") {
+    event.respondWith(networkFirst(request, true));
+    return;
   }
+
+  if (isAsset(url.pathname)) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  event.respondWith(networkFirst(request, false));
 });

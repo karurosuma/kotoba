@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { courseCatalog } from "@/cms/model";
 import { useCms } from "@/cms/store";
+import { registerOffline, startOfflineSave } from "@/lib/offline";
 import { useProgress, markProgressHydrated, type ThemeMode } from "@/lib/store";
 
 function applyTheme(theme: ThemeMode) {
@@ -76,9 +77,13 @@ export function AppBoot({ children }: { children: ReactNode }) {
   }, [ready, locale]);
 
   useEffect(() => {
-    if (!import.meta.env.PROD || import.meta.env.VITE_PAGES === "1" || !("serviceWorker" in navigator)) return;
-    void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    registerOffline();
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    startOfflineSave();
+  }, [ready]);
 
   return children;
 }

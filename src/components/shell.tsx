@@ -1,9 +1,11 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Library, Moon, Sun, Monitor, Type } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore, Suspense, type ReactNode } from "react";
+import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Library, Moon, Sun, Monitor, Settings, Type } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, Suspense, type ReactNode } from "react";
 import { useStudyCatalog } from "@/cms/store";
+import { Button } from "@/components/ui";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
+import { checkForUpdate, useOfflinePack, type UpdateResult } from "@/lib/offline";
 import { useProgress, type ThemeMode } from "@/lib/store";
 import type { Locale } from "@/lib/content/types";
 
@@ -110,7 +112,7 @@ function LocaleSelect() {
       aria-label={copy.langLabel[locale]}
       value={locale}
       onChange={(event) => setLocale(event.target.value as Locale)}
-      className="h-11 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="h-11 shrink-0 rounded-lg border border-border bg-card px-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <option value="ja">日本語</option>
       <option value="zh">繁體</option>
@@ -134,10 +136,109 @@ function ThemeButton() {
       type="button"
       aria-label={`${copy.themeLabel[locale]}: ${labels[theme]}`}
       onClick={() => setTheme(order[(order.indexOf(theme) + 1) % order.length] ?? "system")}
-      className="press inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="press inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <Icon className="size-4" aria-hidden="true" />
     </button>
+  );
+}
+
+function SettingsButton({ placement }: { placement: "up" | "down" }) {
+  const locale = useProgress((state) => state.locale);
+  const pack = useOfflinePack();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<UpdateResult | "checking" | "idle">("idle");
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const note =
+    pack.phase === "saving"
+      ? `${copy.packSaving[locale]} ${pack.done}/${pack.total}`
+      : pack.phase === "saved"
+        ? copy.packSaved[locale]
+        : pack.phase === "partial"
+          ? copy.packPartial[locale]
+          : "";
+  const result =
+    status === "checking"
+      ? copy.checking[locale]
+      : status === "current"
+        ? copy.upToDate[locale]
+        : status === "ready"
+          ? copy.updateReady[locale]
+          : status === "offline"
+            ? copy.updateOffline[locale]
+            : status === "failed"
+              ? copy.updateFailed[locale]
+              : "";
+
+  return (
+    <div className="relative shrink-0" ref={rootRef}>
+      <button
+        type="button"
+        aria-label={copy.settings[locale]}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => setOpen((value) => !value)}
+        className="press inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <Settings className="size-4" aria-hidden="true" />
+      </button>
+      {open ? (
+        <div
+          role="dialog"
+          aria-label={copy.settings[locale]}
+          className={cn(
+            "absolute z-30 w-64 border border-border bg-card p-4",
+            placement === "up" ? "bottom-full left-0 mb-2" : "top-full right-0 mt-2",
+          )}
+        >
+          <p className="text-sm font-medium text-foreground">{copy.settings[locale]}</p>
+          {note ? <p className="mt-2 text-sm text-muted-foreground">{note}</p> : null}
+          <Button
+            variant="outline"
+            className="mt-3 w-full"
+            disabled={status === "checking"}
+            onClick={() => {
+              setStatus("checking");
+              void checkForUpdate().then(setStatus);
+            }}
+          >
+            {copy.checkUpdate[locale]}
+          </Button>
+          {result ? (
+            <p aria-live="polite" className="mt-3 text-sm text-muted-foreground">
+              {result}
+            </p>
+          ) : null}
+          {status === "ready" ? (
+            <Button variant="primary" className="mt-3 w-full" onClick={() => window.location.reload()}>
+              {copy.updateReload[locale]}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -211,7 +312,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <div className="md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border px-4 py-6 md:flex">
+        <aside className="sticky top-0 z-30 hidden h-dvh flex-col border-r border-border px-4 py-6 md:flex">
           <Link to="/" activeOptions={homeActive} className="mb-8 block px-3">
             <span className="font-display text-3xl leading-none">{copy.brandMark[locale]}</span>
             <span className="mt-1 block text-xs tracking-widest text-muted-foreground">
@@ -224,6 +325,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2">
               <LocaleSelect />
               <ThemeButton />
+              <SettingsButton placement="up" />
             </div>
           </div>
         </aside>
@@ -232,10 +334,11 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link to="/" activeOptions={homeActive} className="font-display text-2xl leading-none">
               {copy.brandMark[locale]}
             </Link>
-            <div className="flex min-w-0 items-center gap-2">
-              <CourseSelect className="w-28" />
+            <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+              <CourseSelect className="w-28 shrink-0" />
               <LocaleSelect />
               <ThemeButton />
+              <SettingsButton placement="down" />
             </div>
           </header>
           {online ? null : (
