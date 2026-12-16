@@ -40,7 +40,7 @@ function WordPage() {
   const stat = useProgress((state) => state.words[wordId]);
   const gradeWord = useProgress((state) => state.gradeWord);
 
-  if (!word) return <Navigate to="/words" replace />;
+  if (!word) return <Navigate to="/words" search={{ part: "words" }} replace />;
 
   const adj = adjectiveKind(word);
   const voice = verbVoice(word);
@@ -73,7 +73,7 @@ function WordPage() {
 
   return (
     <article>
-      <Link to="/words" className="text-sm text-muted-foreground">
+      <Link to="/words" search={{ part: "words" }} className="text-sm text-muted-foreground">
         {copy.back[locale]}
       </Link>
       <p className="mt-4 text-xs font-medium tracking-widest text-muted-foreground">N5</p>

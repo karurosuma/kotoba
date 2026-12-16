@@ -3,7 +3,7 @@ import type { Article } from "@/lib/content/articles";
 import type { Assessment } from "@/lib/content/assessments";
 import type { GrammarPoint } from "@/lib/content/grammar";
 import type { Particle } from "@/lib/content/particles";
-import type { Example, Localized, Question, Word } from "@/lib/content/types";
+import type { Example, Localized, Question, Word, WriteQuestion } from "@/lib/content/types";
 import { courseIndex } from "virtual:kotoba-catalog";
 
 export type Course = {
@@ -70,6 +70,39 @@ const question = z.discriminatedUnion("kind", [
     prompt: localized,
     bank: z.array(text).min(2).max(12),
     answer: z.array(text).min(2).max(12),
+    explain: localized,
+  }),
+  z.object({
+    id: z.string().min(1).max(60),
+    kind: z.literal("dictate"),
+    prompt: localized,
+    stimulus: text.optional(),
+    cue: localized.optional(),
+    speak: text.optional(),
+    answer: z.string().min(1).max(4000),
+    accept: z.array(text).max(8).optional(),
+    explain: localized,
+  }),
+  z.object({
+    id: z.string().min(1).max(60),
+    kind: z.literal("furigana"),
+    prompt: localized,
+    stimulus: text.optional(),
+    cue: localized.optional(),
+    speak: text.optional(),
+    answer: z.string().min(1).max(4000),
+    accept: z.array(text).max(8).optional(),
+    explain: localized,
+  }),
+  z.object({
+    id: z.string().min(1).max(60),
+    kind: z.literal("translate"),
+    prompt: localized,
+    stimulus: text.optional(),
+    cue: localized.optional(),
+    speak: text.optional(),
+    answer: z.string().min(1).max(4000),
+    accept: z.array(text).max(8).optional(),
     explain: localized,
   }),
 ]);
@@ -252,6 +285,20 @@ export function blankOrderQuestion(id: string): Question {
     prompt: emptyLocalized(),
     bank: ["", ""],
     answer: ["", ""],
+    explain: emptyLocalized(),
+  };
+}
+
+export function blankWriteQuestion(id: string, kind: WriteQuestion["kind"]): Question {
+  return {
+    id,
+    kind,
+    prompt: emptyLocalized(),
+    stimulus: kind === "furigana" ? "" : undefined,
+    cue: kind === "translate" ? emptyLocalized() : undefined,
+    speak: kind === "dictate" ? "" : undefined,
+    answer: "",
+    accept: [],
     explain: emptyLocalized(),
   };
 }

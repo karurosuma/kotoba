@@ -74,7 +74,7 @@ function IdentifyPage() {
       <section>
         <h1 className="font-display text-4xl font-medium">{copy.identifyTitle[locale]}</h1>
         <p className="mt-3 text-muted-foreground">{copy.identifyEmpty[locale]}</p>
-        <Link to="/words" className={`${quietLinkClass} mt-6`}>
+        <Link to="/words" search={{ part: "words" }} className={`${quietLinkClass} mt-6`}>
           {copy.backWords[locale]}
         </Link>
       </section>
@@ -100,7 +100,7 @@ function IdentifyPage() {
           >
             {copy.drillAgain[locale]}
           </Button>
-          <Link to="/words" className={quietLinkClass}>
+          <Link to="/words" search={{ part: "words" }} className={quietLinkClass}>
             {copy.backWords[locale]}
           </Link>
         </div>
@@ -120,7 +120,7 @@ function IdentifyPage() {
 
   return (
     <section>
-      <Link to="/words" className="text-sm text-muted-foreground">
+      <Link to="/words" search={{ part: "words" }} className="text-sm text-muted-foreground">
         {copy.back[locale]}
       </Link>
       <p className="mt-4 text-xs font-medium tracking-widest text-muted-foreground">

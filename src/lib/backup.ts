@@ -13,7 +13,7 @@ const wordStat = z.object({
 
 const attempt = z.object({
   nonce: z.string().min(1).max(80),
-  kind: z.enum(["assignment", "exam", "grammar", "sentences", "particles", "reading"]),
+  kind: z.enum(["assignment", "exam", "grammar", "sentences", "particles", "reading", "practice"]),
   refId: z.string().min(1).max(80),
   title: z.string().max(200),
   score: z.number().int().nonnegative(),

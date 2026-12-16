@@ -68,6 +68,7 @@ function Home() {
         ) : (
           <Link
             to="/words"
+            search={{ part: "words" }}
             className="press inline-flex min-h-12 items-center rounded-full bg-accent px-6 text-sm font-medium text-accent-foreground"
           >
             {copy.continueLabel[locale]}
@@ -103,14 +104,16 @@ function Home() {
         />
         <Module
           index="03"
-          href="/grammar"
+          href="/words"
+          part="grammar"
           title={copy.modGrammarTitle[locale]}
           body={copy.modGrammarBody[locale]}
           meta={`${grammarPoints.filter((point) => grammarDone[point.id]).length} / ${grammarPoints.length}`}
         />
         <Module
           index="04"
-          href="/particles"
+          href="/words"
+          part="particles"
           title={copy.modParticlesTitle[locale]}
           body={copy.modParticlesBody[locale]}
           meta={`${course.particles.filter((item) => particlesDone[item.id]).length} / ${course.particles.length}`}
@@ -140,23 +143,36 @@ function Module({
   title,
   body,
   meta,
+  part,
 }: {
   index: string;
-  href: "/basics" | "/words" | "/grammar" | "/particles" | "/reading" | "/assess";
+  href: "/basics" | "/words" | "/reading" | "/assess";
   title: string;
   body: string;
   meta?: string;
+  part?: "words" | "grammar" | "particles";
 }) {
+  const inner = (
+    <>
+      <span className="w-8 pt-1 text-xs tabular-nums text-muted-foreground">{index}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-2xl">{title}</span>
+        <span className="mt-1 block text-sm text-muted-foreground">{body}</span>
+      </span>
+      {meta ? <span className="pt-2 text-sm tabular-nums text-muted-foreground">{meta}</span> : null}
+    </>
+  );
   return (
     <li>
-      <Link to={href} className="flex items-start gap-4 py-5">
-        <span className="w-8 pt-1 text-xs tabular-nums text-muted-foreground">{index}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-2xl">{title}</span>
-          <span className="mt-1 block text-sm text-muted-foreground">{body}</span>
-        </span>
-        {meta ? <span className="pt-2 text-sm tabular-nums text-muted-foreground">{meta}</span> : null}
-      </Link>
+      {href === "/words" ? (
+        <Link to="/words" search={{ part: part ?? "words" }} className="flex items-start gap-4 py-5">
+          {inner}
+        </Link>
+      ) : (
+        <Link to={href} className="flex items-start gap-4 py-5">
+          {inner}
+        </Link>
+      )}
     </li>
   );
 }

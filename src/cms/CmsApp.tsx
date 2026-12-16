@@ -14,6 +14,7 @@ import {
   blankGrammar,
   blankParticle,
   blankWord,
+  blankWriteQuestion,
   courseCatalog,
   downloadCourse,
   moveItem,
@@ -1177,6 +1178,16 @@ function QuestionStack({
         >
           {cmsCopy.reorder[locale]}
         </button>
+        {(["dictate", "furigana", "translate"] as const).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className={button}
+            onClick={() => onChange([...items, blankWriteQuestion(`q${items.length + 1}`, kind)])}
+          >
+            {kind === "dictate" ? cmsCopy.dictate[locale] : kind === "furigana" ? cmsCopy.furigana[locale] : cmsCopy.translateBack[locale]}
+          </button>
+        ))}
       </div>
     </div>
   );

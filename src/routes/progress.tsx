@@ -17,6 +17,7 @@ function titleFor(attempt: Attempt, locale: Locale, course: Course) {
   return (
     course.assessments.find((item) => item.id === attempt.refId)?.title[locale] ??
     course.grammar.find((item) => item.id === attempt.refId)?.title[locale] ??
+    course.particles.find((item) => item.id === attempt.refId)?.title[locale] ??
     (attempt.refId === "sentences" ? copy.sentenceLab[locale] : attempt.title)
   );
 }
@@ -24,6 +25,8 @@ function titleFor(attempt: Attempt, locale: Locale, course: Course) {
 function ProgressPage() {
   const locale = useProgress((state) => state.locale);
   const stats = useProgress((state) => state.words);
+  const grammarDone = useProgress((state) => state.grammarDone);
+  const particlesDone = useProgress((state) => state.particlesDone);
   const attempts = useProgress((state) => state.attempts);
   const xp = useProgress((state) => state.xp);
   const streak = useProgress((state) => state.streak);
@@ -31,6 +34,14 @@ function ProgressPage() {
   const course = useCourse();
   const summary = summarize(stats, course.words);
   const weak = weakWords(stats, course.words);
+  const grammarRows = [...course.grammar].sort(
+    (a, b) => Number(Boolean(grammarDone[a.id])) - Number(Boolean(grammarDone[b.id])),
+  );
+  const particleRows = [...course.particles].sort(
+    (a, b) => Number(Boolean(particlesDone[a.id])) - Number(Boolean(particlesDone[b.id])),
+  );
+  const grammarCount = course.grammar.filter((item) => grammarDone[item.id]).length;
+  const particleCount = course.particles.filter((item) => particlesDone[item.id]).length;
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -44,6 +55,8 @@ function ProgressPage() {
         <Stat label={copy.steady[locale]} value={String(summary.steady)} />
         <Stat label={copy.dayStreak[locale]} value={String(streak)} />
         <Stat label={copy.accuracy[locale]} value={percent(summary.accuracy)} />
+        <Stat label={copy.grammarTitle[locale]} value={`${grammarCount} / ${course.grammar.length}`} />
+        <Stat label={copy.particlesTitle[locale]} value={`${particleCount} / ${course.particles.length}`} />
       </dl>
       <p className="mt-3 text-sm text-muted-foreground tabular-nums">
         {xp} {copy.xp[locale]} · {summary.correct + summary.incorrect} {copy.reviews[locale]}
@@ -65,6 +78,43 @@ function ProgressPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {grammarRows.length === 0 ? null : (
+        <>
+          <h2 className="mt-10 font-display text-2xl">{copy.grammarTitle[locale]}</h2>
+          <ul className="mt-3 divide-y divide-border border-y border-border">
+            {grammarRows.map((point) => (
+              <li key={point.id}>
+                <Link to="/grammar/$pointId" params={{ pointId: point.id }} className="flex min-h-14 items-center gap-4 py-3">
+                  <span className="w-8 text-xs tabular-nums text-muted-foreground">{point.number}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">{point.title[locale]}</span>
+                    <span lang="ja" className="block text-sm text-muted-foreground">{point.pattern}</span>
+                  </span>
+                  {grammarDone[point.id] ? <span className="text-xs text-muted-foreground">{copy.done[locale]}</span> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {particleRows.length === 0 ? null : (
+        <>
+          <h2 className="mt-10 font-display text-2xl">{copy.particlesTitle[locale]}</h2>
+          <ul className="mt-3 divide-y divide-border border-y border-border">
+            {particleRows.map((item) => (
+              <li key={item.id}>
+                <Link to="/particles/$particleId" params={{ particleId: item.id }} className="flex min-h-14 items-center gap-4 py-3">
+                  <span lang="ja" className="w-10 font-display text-2xl">{item.mark}</span>
+                  <span className="min-w-0 flex-1">{item.title[locale]}</span>
+                  {particlesDone[item.id] ? <span className="text-xs text-muted-foreground">{copy.done[locale]}</span> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <h2 className="mt-10 font-display text-2xl">{copy.attempts[locale]}</h2>

@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
+import { speakJapanese, stopJapanese } from "@/lib/speak";
 import type { Locale, Question } from "@/lib/content/types";
 import { useProgress, type Attempt } from "@/lib/store";
 import { Button } from "./ui";
 
+function normalizeJa(value: string) {
+  const kana = value.normalize("NFKC").replace(/[\u30a1-\u30f6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
+  return kana.replace(/[\s\u3000。、．，,.！？!?・「」『』（）()]/g, "");
+}
+
 function isRight(question: Question, raw: string | undefined) {
   if (!raw) return false;
   if (question.kind === "choice") return raw === question.answer;
-  return raw === question.answer.join("|");
+  if (question.kind === "order") return raw === question.answer.join("|");
+  const got = normalizeJa(raw);
+  return [question.answer, ...(question.accept ?? [])].some((item) => item && normalizeJa(item) === got);
 }
 
 function choiceLabel(question: Question, id: string | undefined, locale: Locale) {
@@ -17,9 +25,17 @@ function choiceLabel(question: Question, id: string | undefined, locale: Locale)
   return question.choices.find((item) => item.id === id)?.text[locale] ?? id;
 }
 
-function orderLabel(raw: string | undefined, locale: Locale) {
+function reviewYours(question: Question, raw: string | undefined, locale: Locale) {
   if (!raw) return copy.blank[locale];
-  return raw.split("|").join("");
+  if (question.kind === "choice") return choiceLabel(question, raw, locale);
+  if (question.kind === "order") return raw.split("|").join("");
+  return raw;
+}
+
+function reviewKey(question: Question, locale: Locale) {
+  if (question.kind === "choice") return choiceLabel(question, question.answer, locale);
+  if (question.kind === "order") return question.answer.join("");
+  return question.answer;
 }
 
 export function QuizRunner({
@@ -48,6 +64,7 @@ export function QuizRunner({
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [built, setBuilt] = useState<string[]>([]);
+  const [typed, setTyped] = useState("");
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [left, setLeft] = useState(seconds ?? 0);
@@ -57,11 +74,13 @@ export function QuizRunner({
   const answersRef = useRef(answers);
   const pickedRef = useRef(picked);
   const builtRef = useRef(built);
+  const typedRef = useRef(typed);
   const indexRef = useRef(index);
   const finished = useRef(false);
   answersRef.current = answers;
   pickedRef.current = picked;
   builtRef.current = built;
+  typedRef.current = typed;
   indexRef.current = index;
 
   const question = questions[index];
@@ -69,7 +88,9 @@ export function QuizRunner({
   function currentRaw(q: Question | undefined) {
     if (!q) return undefined;
     if (q.kind === "choice") return pickedRef.current ?? undefined;
-    return builtRef.current.length ? builtRef.current.join("|") : undefined;
+    if (q.kind === "order") return builtRef.current.length ? builtRef.current.join("|") : undefined;
+    const text = typedRef.current.trim();
+    return text || undefined;
   }
 
   function snapshot() {
@@ -118,6 +139,15 @@ export function QuizRunner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [left, mode, phase, seconds]);
 
+  const dictateLine =
+    phase === "play" && questions[index]?.kind === "dictate" ? (questions[index].speak ?? "") : "";
+
+  useEffect(() => {
+    if (!dictateLine) return;
+    speakJapanese(dictateLine);
+    return () => stopJapanese();
+  }, [dictateLine, index]);
+
   function commitAndGo(nextIndex: number | "end") {
     const map = snapshot();
     setAnswers(map);
@@ -128,6 +158,7 @@ export function QuizRunner({
     setIndex(nextIndex);
     setPicked(null);
     setBuilt([]);
+    setTyped("");
     setChecked(false);
   }
 
@@ -136,6 +167,7 @@ export function QuizRunner({
     setIndex(0);
     setPicked(null);
     setBuilt([]);
+    setTyped("");
     setChecked(false);
     setAnswers({});
     setShowReview(false);
@@ -172,9 +204,8 @@ export function QuizRunner({
             {questions.map((item, itemIndex) => {
               const raw = answers[item.id];
               const ok = isRight(item, raw);
-              const yours = item.kind === "choice" ? choiceLabel(item, raw, locale) : orderLabel(raw, locale);
-              const answer =
-                item.kind === "choice" ? choiceLabel(item, item.answer, locale) : item.answer.join("");
+              const yours = reviewYours(item, raw, locale);
+              const answer = reviewKey(item, locale);
               return (
                 <li key={item.id} className="py-4">
                   <p className="text-xs text-muted-foreground">
@@ -182,6 +213,11 @@ export function QuizRunner({
                   </p>
                   <p className="mt-1">{item.prompt[locale]}</p>
                   {item.kind === "choice" && item.stimulus ? (
+                    <p lang="ja" className="mt-2 font-display text-xl">
+                      {item.stimulus}
+                    </p>
+                  ) : null}
+                  {item.kind === "furigana" && item.stimulus ? (
                     <p lang="ja" className="mt-2 font-display text-xl">
                       {item.stimulus}
                     </p>
@@ -209,7 +245,16 @@ export function QuizRunner({
   if (!question) return null;
 
   const remaining = question.kind === "order" ? question.bank.filter((token) => !built.includes(token)) : [];
-  const rawNow = question.kind === "choice" ? (picked ?? undefined) : built.length ? built.join("|") : undefined;
+  const rawNow =
+    question.kind === "choice"
+      ? (picked ?? undefined)
+      : question.kind === "order"
+        ? built.length
+          ? built.join("|")
+          : undefined
+        : typed.trim() || undefined;
+  const canSubmit =
+    question.kind === "choice" ? Boolean(picked) : question.kind === "order" ? built.length === question.answer.length : typed.trim().length > 0;
   const correctNow = checked && isRight(question, rawNow);
   const minutes = String(Math.floor(left / 60)).padStart(2, "0");
   const secs = String(left % 60).padStart(2, "0");
@@ -248,6 +293,23 @@ export function QuizRunner({
           {question.stimulus}
         </p>
       ) : null}
+      {question.kind === "furigana" && question.stimulus ? (
+        <p lang="ja" className="mt-3 font-display text-5xl">
+          {question.stimulus}
+        </p>
+      ) : null}
+      {question.kind === "translate" && question.cue ? (
+        <p className="mt-3 text-2xl">{question.cue[locale] || question.cue.zh || question.cue.ja}</p>
+      ) : null}
+      {question.kind === "dictate" && question.speak ? (
+        <button
+          type="button"
+          onClick={() => speakJapanese(question.speak ?? "")}
+          className="press mt-4 min-h-11 rounded-full border border-border px-4 text-sm"
+        >
+          {copy.listen[locale]}
+        </button>
+      ) : null}
 
       {question.kind === "choice" ? (
         <ul className="mt-6 grid gap-2">
@@ -276,7 +338,7 @@ export function QuizRunner({
             );
           })}
         </ul>
-      ) : (
+      ) : question.kind === "order" ? (
         <div className="mt-6">
           <p className="text-xs text-muted-foreground">{copy.yourSentence[locale]}</p>
           <div className="mt-2 flex min-h-16 flex-wrap gap-2 rounded-xl border border-border bg-card p-3">
@@ -313,6 +375,20 @@ export function QuizRunner({
             ))}
           </div>
         </div>
+      ) : (
+        <label className="mt-6 block">
+          <span className="text-xs text-muted-foreground">{copy.typeAnswer[locale]}</span>
+          <input
+            value={typed}
+            disabled={checked}
+            lang="ja"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            onChange={(event) => setTyped(event.target.value)}
+            className="mt-2 h-12 w-full rounded-lg border border-border bg-card px-3 text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          />
+        </label>
       )}
 
       {checked ? (
@@ -329,7 +405,7 @@ export function QuizRunner({
       <div className="mt-6 flex flex-wrap gap-2">
         {mode === "tutor" && !checked ? (
           <Button
-            disabled={question.kind === "choice" ? !picked : built.length !== question.answer.length}
+            disabled={!canSubmit}
             onClick={() => setChecked(true)}
           >
             {copy.check[locale]}
@@ -342,7 +418,7 @@ export function QuizRunner({
         ) : null}
         {mode === "exam" ? (
           <Button
-            disabled={question.kind === "choice" ? !picked : built.length !== question.answer.length}
+            disabled={!canSubmit}
             onClick={() => commitAndGo(last ? "end" : index + 1)}
           >
             {last ? copy.submit[locale] : copy.next[locale]}

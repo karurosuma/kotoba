@@ -1,6 +1,6 @@
 import type { Locale, Localized, Question } from "@/lib/content/types";
 import { cmsCopy } from "./copy";
-import { blankChoiceQuestion, blankOrderQuestion, emptyLocalized } from "./model";
+import { blankChoiceQuestion, blankOrderQuestion, blankWriteQuestion, emptyLocalized } from "./model";
 
 const inputClass =
   "mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -85,11 +85,17 @@ export function QuestionFields({
             value={value.kind}
             onChange={(event) => {
               const id = value.id || "item";
-              onChange(event.target.value === "order" ? blankOrderQuestion(id) : blankChoiceQuestion(id));
+              const kind = event.target.value;
+              if (kind === "order") onChange(blankOrderQuestion(id));
+              else if (kind === "dictate" || kind === "furigana" || kind === "translate") onChange(blankWriteQuestion(id, kind));
+              else onChange(blankChoiceQuestion(id));
             }}
           >
             <option value="choice">{cmsCopy.choice[locale]}</option>
             <option value="order">{cmsCopy.reorder[locale]}</option>
+            <option value="dictate">{cmsCopy.dictate[locale]}</option>
+            <option value="furigana">{cmsCopy.furigana[locale]}</option>
+            <option value="translate">{cmsCopy.translateBack[locale]}</option>
           </select>
         </label>
       </div>
@@ -151,7 +157,7 @@ export function QuestionFields({
             </select>
           </label>
         </>
-      ) : (
+      ) : value.kind === "order" ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
             label={cmsCopy.pieces[locale]}
@@ -164,6 +170,38 @@ export function QuestionFields({
             area
             value={value.answer.join("\n")}
             onChange={(answer) => onChange({ ...value, answer: answer.split("\n") })}
+          />
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          {value.kind === "dictate" ? (
+            <Field
+              label={cmsCopy.speakText[locale]}
+              value={value.speak ?? ""}
+              onChange={(speak) => onChange({ ...value, speak })}
+            />
+          ) : null}
+          {value.kind === "furigana" ? (
+            <Field
+              label={cmsCopy.kanjiPrompt[locale]}
+              value={value.stimulus ?? ""}
+              onChange={(stimulus) => onChange({ ...value, stimulus })}
+            />
+          ) : null}
+          {value.kind === "translate" ? (
+            <Trio
+              label={cmsCopy.cue[locale]}
+              value={value.cue ?? emptyLocalized()}
+              onChange={(cue) => onChange({ ...value, cue })}
+              area
+            />
+          ) : null}
+          <Field label={cmsCopy.written[locale]} value={value.answer} onChange={(answer) => onChange({ ...value, answer })} />
+          <Field
+            label={cmsCopy.acceptLines[locale]}
+            area
+            value={(value.accept ?? []).join("\n")}
+            onChange={(accept) => onChange({ ...value, accept: accept.split("\n").slice(0, 8) })}
           />
         </div>
       )}

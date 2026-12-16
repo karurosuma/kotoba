@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, BookOpenText, ClipboardCheck, Home, Languages, Library, Moon, Sun, Monitor, Settings, Type } from "lucide-react";
+import { BookOpen, BookOpenText, ClipboardCheck, Home, Library, Moon, Sun, Monitor, Settings } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, Suspense, type ReactNode } from "react";
 import { useStudyCatalog } from "@/cms/store";
 import { Button } from "@/components/ui";
@@ -13,9 +13,7 @@ import type { Locale } from "@/lib/content/types";
 const links = [
   { to: "/", label: "navHome", icon: Home },
   { to: "/basics", label: "navBasics", icon: Library },
-  { to: "/words", label: "navWords", icon: BookOpen },
-  { to: "/grammar", label: "navGrammar", icon: Languages },
-  { to: "/particles", label: "navParticles", icon: Type },
+  { to: "/words", label: "navStudy", icon: BookOpen },
   { to: "/reading", label: "navReading", icon: BookOpenText },
   { to: "/assess", label: "navAssess", icon: ClipboardCheck },
 ] as const;
@@ -59,6 +57,17 @@ function useMatchedIds() {
 
 function tabActive(ids: readonly string[], to: string) {
   if (to === "/") return ids.includes("/");
+  if (to === "/words") {
+    return ids.some(
+      (id) =>
+        id === "/words" ||
+        id.startsWith("/words/") ||
+        id === "/grammar" ||
+        id.startsWith("/grammar/") ||
+        id === "/particles" ||
+        id.startsWith("/particles/"),
+    );
+  }
   return ids.some((id) => id === to || id.startsWith(`${to}/`));
 }
 
@@ -436,7 +445,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background md:hidden">
-        <ul className="nav-safe grid grid-cols-7">
+        <ul className="nav-safe grid grid-cols-5">
           {links.map((item) => {
             const active = ready && tabActive(ids, item.to);
             const Icon = item.icon;

@@ -27,7 +27,19 @@ export type OrderQuestion = {
   explain: Localized;
 };
 
-export type Question = ChoiceQuestion | OrderQuestion;
+export type WriteQuestion = {
+  id: string;
+  kind: "dictate" | "furigana" | "translate";
+  prompt: Localized;
+  stimulus?: string;
+  cue?: Localized;
+  speak?: string;
+  answer: string;
+  accept?: string[];
+  explain: Localized;
+};
+
+export type Question = ChoiceQuestion | OrderQuestion | WriteQuestion;
 
 export function choice(
   id: string,

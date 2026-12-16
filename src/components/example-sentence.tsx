@@ -12,7 +12,7 @@ export function ExampleSentence({
   locale: Locale;
   speak?: boolean;
 }) {
-  const [kana, setKana] = useState(true);
+  const [kana, setKana] = useState(false);
   const [gloss, setGloss] = useState(true);
   return (
     <li className="py-4">

@@ -72,7 +72,7 @@ function DrillPage() {
           >
             {copy.drillAgain[locale]}
           </Button>
-          <Link to="/words" className={quietLinkClass}>
+          <Link to="/words" search={{ part: "words" }} className={quietLinkClass}>
             {copy.backWords[locale]}
           </Link>
         </div>

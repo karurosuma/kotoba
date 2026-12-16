@@ -18,7 +18,7 @@ export type WordStat = {
 
 export type Attempt = {
   nonce: string;
-  kind: "assignment" | "exam" | "grammar" | "sentences" | "particles" | "reading";
+  kind: "assignment" | "exam" | "grammar" | "sentences" | "particles" | "reading" | "practice";
   refId: string;
   title: string;
   score: number;
