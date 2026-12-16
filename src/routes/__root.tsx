@@ -21,12 +21,24 @@ export const Route = createRootRoute({
         content: "言葉、助詞、文法、読解。課題と試験。",
       },
       { name: "theme-color", content: "#1b1916" },
+      ...(pages
+        ? [
+            { name: "mobile-web-app-capable", content: "yes" },
+            { name: "apple-mobile-web-app-capable", content: "yes" },
+            { name: "apple-mobile-web-app-title", content: "Kotoba" },
+            { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+          ]
+        : []),
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: `${base}favicon.svg` },
       { rel: "stylesheet", href: appCss },
       ...(pages
-        ? []
+        ? [
+            { rel: "manifest", href: `${base}manifest.json` },
+            { rel: "apple-touch-icon", sizes: "180x180", href: `${base}icon-180.png` },
+            { rel: "icon", type: "image/png", sizes: "192x192", href: `${base}icon-192.png` },
+          ]
         : [
             { rel: "manifest", href: "/__grok/manifest.webmanifest" },
             { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },

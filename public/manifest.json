@@ -1,0 +1,31 @@
+{
+  "id": "/kotoba/",
+  "name": "Kotoba",
+  "short_name": "言葉",
+  "description": "言葉、助詞、文法、読解。課題と試験。",
+  "start_url": "/kotoba/",
+  "scope": "/kotoba/",
+  "display": "standalone",
+  "background_color": "#f3f0ea",
+  "theme_color": "#1b1916",
+  "icons": [
+    {
+      "src": "/kotoba/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kotoba/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kotoba/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

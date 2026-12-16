@@ -4,7 +4,19 @@ import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const docs = join(root, "docs");
 
-for (const name of ["index.html", "404.html", "favicon.svg", "og.jpg", ".nojekyll", "sw.js", "version.json"]) {
+for (const name of [
+  "index.html",
+  "404.html",
+  "favicon.svg",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "manifest.json",
+  "og.jpg",
+  ".nojekyll",
+  "sw.js",
+  "version.json",
+]) {
   const from = join(docs, name);
   if (!existsSync(from)) {
     console.error(`pages build did not write docs/${name}`);
