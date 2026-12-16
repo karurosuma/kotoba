@@ -41,6 +41,7 @@ const practiceCopy: Record<PracticeId, { title: keyof typeof copy; body: keyof t
   reorder: { title: "reorderPractice", body: "reorderPracticeBody" },
   furigana: { title: "furiganaPractice", body: "furiganaPracticeBody" },
   translate: { title: "translatePractice", body: "translatePracticeBody" },
+  "true-false": { title: "trueFalse", body: "trueFalseBody" },
 };
 
 function PracticeRun({ id, course, locale }: { id: PracticeId; course: Course; locale: Locale }) {

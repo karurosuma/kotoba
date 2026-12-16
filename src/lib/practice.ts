@@ -2,7 +2,7 @@ import type { Course } from "@/cms/model";
 import { L, type Example, type Question } from "@/lib/content/types";
 import { copy } from "@/lib/copy";
 
-export const practiceIds = ["dictate-word", "dictate-sentence", "reorder", "furigana", "translate"] as const;
+export const practiceIds = ["dictate-word", "dictate-sentence", "reorder", "furigana", "translate", "true-false"] as const;
 
 export type PracticeId = (typeof practiceIds)[number];
 
@@ -44,11 +44,65 @@ function orderQuestions(course: Course) {
   return rows.slice(0, limit);
 }
 
+function spread(groups: Question[][]) {
+  const rows: Question[] = [];
+  for (let index = 0; rows.length < limit; index += 1) {
+    let added = false;
+    for (const group of groups) {
+      const item = group[index];
+      if (!item) continue;
+      rows.push(item);
+      added = true;
+      if (rows.length >= limit) break;
+    }
+    if (!added) break;
+  }
+  return rows;
+}
+
+function trueFalseQuestions(course: Course) {
+  const groups: Question[][] = [];
+  for (const article of course.articles) {
+    const passage = article.paragraphs
+      .map((paragraph) => paragraph.jp.trim())
+      .filter(Boolean)
+      .join("\n");
+    const authored = article.questions.filter((item) => item.kind === "boolean");
+    if (authored.length > 0) {
+      groups.push(
+        authored.map((item) => (passage && !item.stimulus ? { ...item, stimulus: passage } : item)),
+      );
+      continue;
+    }
+    const generated: Question[] = [];
+    for (const item of article.questions) {
+      if (item.kind !== "choice") continue;
+      const right = item.choices.find((choice) => choice.id === item.answer);
+      const wrong = item.choices.find((choice) => choice.id !== item.answer);
+      for (const choice of [right, wrong]) {
+        if (!choice) continue;
+        generated.push({
+          id: `tf-${item.id}-${choice.id}`.slice(0, 60),
+          kind: "boolean",
+          prompt: item.prompt,
+          stimulus: passage || undefined,
+          statement: choice.text,
+          answer: choice.id === item.answer ? "true" : "false",
+          explain: item.explain,
+        });
+      }
+    }
+    if (generated.length > 0) groups.push(generated);
+  }
+  return spread(groups);
+}
+
 export function practiceTitle(id: PracticeId) {
   if (id === "dictate-word") return copy.dictateWord;
   if (id === "dictate-sentence") return copy.dictateSentence;
   if (id === "reorder") return copy.reorderPractice;
   if (id === "furigana") return copy.furiganaPractice;
+  if (id === "true-false") return copy.trueFalse;
   return copy.translatePractice;
 }
 
@@ -81,6 +135,7 @@ export function practiceQuestions(course: Course, id: PracticeId): Question[] {
       }));
   }
   if (id === "reorder") return orderQuestions(course);
+  if (id === "true-false") return trueFalseQuestions(course);
   if (id === "furigana") {
     return course.words
       .filter((word) => hasKanji(word.kanji) && word.kana && word.kana !== word.kanji)

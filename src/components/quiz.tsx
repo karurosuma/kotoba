@@ -13,7 +13,7 @@ function normalizeJa(value: string) {
 
 function isRight(question: Question, raw: string | undefined) {
   if (!raw) return false;
-  if (question.kind === "choice") return raw === question.answer;
+  if (question.kind === "choice" || question.kind === "boolean") return raw === question.answer;
   if (question.kind === "order") return raw === question.answer.join("|");
   const got = normalizeJa(raw);
   return [question.answer, ...(question.accept ?? [])].some((item) => item && normalizeJa(item) === got);
@@ -25,15 +25,23 @@ function choiceLabel(question: Question, id: string | undefined, locale: Locale)
   return question.choices.find((item) => item.id === id)?.text[locale] ?? id;
 }
 
+function booleanLabel(id: string | undefined, locale: Locale) {
+  if (id === "true") return copy.matches[locale];
+  if (id === "false") return copy.notMatch[locale];
+  return copy.blank[locale];
+}
+
 function reviewYours(question: Question, raw: string | undefined, locale: Locale) {
   if (!raw) return copy.blank[locale];
   if (question.kind === "choice") return choiceLabel(question, raw, locale);
+  if (question.kind === "boolean") return booleanLabel(raw, locale);
   if (question.kind === "order") return raw.split("|").join("");
   return raw;
 }
 
 function reviewKey(question: Question, locale: Locale) {
   if (question.kind === "choice") return choiceLabel(question, question.answer, locale);
+  if (question.kind === "boolean") return booleanLabel(question.answer, locale);
   if (question.kind === "order") return question.answer.join("");
   return question.answer;
 }
@@ -87,7 +95,7 @@ export function QuizRunner({
 
   function currentRaw(q: Question | undefined) {
     if (!q) return undefined;
-    if (q.kind === "choice") return pickedRef.current ?? undefined;
+    if (q.kind === "choice" || q.kind === "boolean") return pickedRef.current ?? undefined;
     if (q.kind === "order") return builtRef.current.length ? builtRef.current.join("|") : undefined;
     const text = typedRef.current.trim();
     return text || undefined;
@@ -212,6 +220,14 @@ export function QuizRunner({
                     {itemIndex + 1} · {ok ? copy.correct[locale] : copy.incorrect[locale]}
                   </p>
                   <p className="mt-1">{item.prompt[locale]}</p>
+                  {item.kind === "boolean" && item.stimulus ? (
+                    <p lang="ja" className="mt-2 text-sm leading-7 whitespace-pre-wrap">
+                      {item.stimulus}
+                    </p>
+                  ) : null}
+                  {item.kind === "boolean" ? (
+                    <p className="mt-2 font-display text-xl">{item.statement[locale] || item.statement.ja}</p>
+                  ) : null}
                   {item.kind === "choice" && item.stimulus ? (
                     <p lang="ja" className="mt-2 font-display text-xl">
                       {item.stimulus}
@@ -246,7 +262,7 @@ export function QuizRunner({
 
   const remaining = question.kind === "order" ? question.bank.filter((token) => !built.includes(token)) : [];
   const rawNow =
-    question.kind === "choice"
+    question.kind === "choice" || question.kind === "boolean"
       ? (picked ?? undefined)
       : question.kind === "order"
         ? built.length
@@ -254,7 +270,11 @@ export function QuizRunner({
           : undefined
         : typed.trim() || undefined;
   const canSubmit =
-    question.kind === "choice" ? Boolean(picked) : question.kind === "order" ? built.length === question.answer.length : typed.trim().length > 0;
+    question.kind === "choice" || question.kind === "boolean"
+      ? Boolean(picked)
+      : question.kind === "order"
+        ? built.length === question.answer.length
+        : typed.trim().length > 0;
   const correctNow = checked && isRight(question, rawNow);
   const minutes = String(Math.floor(left / 60)).padStart(2, "0");
   const secs = String(left % 60).padStart(2, "0");
@@ -287,6 +307,11 @@ export function QuizRunner({
           style={{ width: `${(index / questions.length) * 100}%` }}
         />
       </div>
+      {question.kind === "boolean" && question.stimulus ? (
+        <p lang="ja" className="mt-8 border-y border-border py-4 text-base leading-8 whitespace-pre-wrap">
+          {question.stimulus}
+        </p>
+      ) : null}
       <p className="mt-8 text-lg">{question.prompt[locale]}</p>
       {question.kind === "choice" && question.stimulus ? (
         <p lang="ja" className="mt-3 font-display text-3xl">
@@ -310,8 +335,37 @@ export function QuizRunner({
           {copy.listen[locale]}
         </button>
       ) : null}
+      {question.kind === "boolean" ? (
+        <p className="mt-4 font-display text-3xl">{question.statement[locale] || question.statement.ja}</p>
+      ) : null}
 
-      {question.kind === "choice" ? (
+      {question.kind === "boolean" ? (
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          {(["true", "false"] as const).map((id) => {
+            const selected = picked === id;
+            const showOk = checked && id === question.answer;
+            const showBad = checked && selected && id !== question.answer;
+            return (
+              <button
+                key={id}
+                type="button"
+                disabled={checked}
+                onClick={() => setPicked(id)}
+                className={cn(
+                  "press min-h-11 rounded-lg border px-4 py-3 text-base",
+                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  showOk && "border-ok bg-ok/10",
+                  showBad && "border-danger bg-danger/10",
+                  !showOk && !showBad && selected && "border-accent bg-secondary",
+                  !showOk && !showBad && !selected && "border-border bg-card",
+                )}
+              >
+                {id === "true" ? copy.matches[locale] : copy.notMatch[locale]}
+              </button>
+            );
+          })}
+        </div>
+      ) : question.kind === "choice" ? (
         <ul className="mt-6 grid gap-2">
           {question.choices.map((option) => {
             const selected = picked === option.id;

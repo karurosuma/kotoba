@@ -39,7 +39,17 @@ export type WriteQuestion = {
   explain: Localized;
 };
 
-export type Question = ChoiceQuestion | OrderQuestion | WriteQuestion;
+export type BooleanQuestion = {
+  id: string;
+  kind: "boolean";
+  prompt: Localized;
+  stimulus?: string;
+  statement: Localized;
+  answer: "true" | "false";
+  explain: Localized;
+};
+
+export type Question = ChoiceQuestion | OrderQuestion | WriteQuestion | BooleanQuestion;
 
 export function choice(
   id: string,

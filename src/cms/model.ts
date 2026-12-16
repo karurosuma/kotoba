@@ -3,7 +3,7 @@ import type { Article } from "@/lib/content/articles";
 import type { Assessment } from "@/lib/content/assessments";
 import type { GrammarPoint } from "@/lib/content/grammar";
 import type { Particle } from "@/lib/content/particles";
-import type { Example, Localized, Question, Word, WriteQuestion } from "@/lib/content/types";
+import type { BooleanQuestion, Example, Localized, Question, Word, WriteQuestion } from "@/lib/content/types";
 import { courseIndex } from "virtual:kotoba-catalog";
 
 export type Course = {
@@ -103,6 +103,15 @@ const question = z.discriminatedUnion("kind", [
     speak: text.optional(),
     answer: z.string().min(1).max(4000),
     accept: z.array(text).max(8).optional(),
+    explain: localized,
+  }),
+  z.object({
+    id: z.string().min(1).max(60),
+    kind: z.literal("boolean"),
+    prompt: localized,
+    stimulus: text.optional(),
+    statement: localized,
+    answer: z.enum(["true", "false"]),
     explain: localized,
   }),
 ]);
@@ -285,6 +294,17 @@ export function blankOrderQuestion(id: string): Question {
     prompt: emptyLocalized(),
     bank: ["", ""],
     answer: ["", ""],
+    explain: emptyLocalized(),
+  };
+}
+
+export function blankBooleanQuestion(id: string): BooleanQuestion {
+  return {
+    id,
+    kind: "boolean",
+    prompt: emptyLocalized(),
+    statement: emptyLocalized(),
+    answer: "true",
     explain: emptyLocalized(),
   };
 }

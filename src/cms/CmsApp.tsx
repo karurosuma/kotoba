@@ -14,6 +14,7 @@ import {
   blankGrammar,
   blankParticle,
   blankWord,
+  blankBooleanQuestion,
   blankWriteQuestion,
   courseCatalog,
   downloadCourse,
@@ -1177,6 +1178,13 @@ function QuestionStack({
           }
         >
           {cmsCopy.reorder[locale]}
+        </button>
+        <button
+          type="button"
+          className={button}
+          onClick={() => onChange([...items, blankBooleanQuestion(`q${items.length + 1}`)])}
+        >
+          {cmsCopy.booleanKind[locale]}
         </button>
         {(["dictate", "furigana", "translate"] as const).map((kind) => (
           <button
