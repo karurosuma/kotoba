@@ -5,6 +5,7 @@ import { speakJapanese } from "@/lib/speak";
 import type { WordForm } from "@/lib/content/types";
 import { adjectiveKind, verbVoice } from "@/lib/content/classify";
 import { masteryLevel, useProgress, type Grade } from "@/lib/store";
+import { ExampleSentence } from "@/components/example-sentence";
 import { Mastery } from "@/components/ui";
 
 export const Route = createFileRoute("/words/$wordId")({
@@ -129,22 +130,7 @@ function WordPage() {
         <h2 className="font-display text-2xl">{copy.examples[locale]}</h2>
         <ul className="mt-2 divide-y divide-border border-t border-border">
           {word.examples.map((example) => (
-            <li key={example.jp} className="py-4">
-              <p lang="ja" className="font-display text-2xl">
-                {example.jp}
-              </p>
-              <p lang="ja" className="mt-1 text-sm text-muted-foreground">
-                {example.kana}
-              </p>
-              <p className="mt-2 text-sm">{example.gloss[locale]}</p>
-              <button
-                type="button"
-                onClick={() => speakJapanese(example.jp)}
-                className="mt-2 text-sm text-muted-foreground underline-offset-4 hover:underline"
-              >
-                {copy.listen[locale]}
-              </button>
-            </li>
+            <ExampleSentence key={example.jp} example={example} locale={locale} speak />
           ))}
         </ul>
       </section>

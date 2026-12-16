@@ -3,6 +3,7 @@ import { useCourse } from "@/cms/store";
 import { copy } from "@/lib/copy";
 import { useProgress } from "@/lib/store";
 import { QuizRunner } from "@/components/quiz";
+import { ExampleSentence } from "@/components/example-sentence";
 import { quietLinkClass } from "@/components/ui";
 
 export const Route = createFileRoute("/particles/$particleId")({
@@ -50,15 +51,7 @@ function ParticlePage() {
         <h2 className="font-display text-2xl">{copy.examples[locale]}</h2>
         <ul className="mt-2 divide-y divide-border border-t border-border">
           {item.examples.map((example) => (
-            <li key={example.jp} className="py-4">
-              <p lang="ja" className="font-display text-2xl">
-                {example.jp}
-              </p>
-              <p lang="ja" className="mt-1 text-sm text-muted-foreground">
-                {example.kana}
-              </p>
-              <p className="mt-2 text-sm">{example.gloss[locale]}</p>
-            </li>
+            <ExampleSentence key={example.jp} example={example} locale={locale} />
           ))}
         </ul>
       </section>
