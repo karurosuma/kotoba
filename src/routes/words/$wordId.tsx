@@ -76,8 +76,7 @@ function WordPage() {
       <Link to="/words" search={{ part: "words" }} className="text-sm text-muted-foreground">
         {copy.back[locale]}
       </Link>
-      <p className="mt-4 text-xs font-medium tracking-widest text-muted-foreground">N5</p>
-      <h1 lang="ja" className="mt-2 font-display text-6xl leading-none font-medium">
+      <h1 lang="ja" className="mt-6 font-display text-6xl leading-none font-medium">
         {word.kanji}
       </h1>
       <p lang="ja" className="mt-3 text-lg text-muted-foreground">
