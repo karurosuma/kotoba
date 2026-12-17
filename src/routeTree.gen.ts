@@ -24,6 +24,7 @@ import { Route as BasicsKanaRouteImport } from './routes/basics/kana'
 import { Route as BasicsOrderRouteImport } from './routes/basics/order'
 import { Route as BasicsPrefecturesRouteImport } from './routes/basics/prefectures'
 import { Route as BasicsTimeRouteImport } from './routes/basics/time'
+import { Route as BasicsVerbsRouteImport } from './routes/basics/verbs'
 import { Route as BasicsWeatherRouteImport } from './routes/basics/weather'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarPointIdRouteImport } from './routes/grammar/$pointId'
@@ -114,6 +115,11 @@ const BasicsTimeRoute = BasicsTimeRouteImport.update({
   path: '/basics/time',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BasicsVerbsRoute = BasicsVerbsRouteImport.update({
+  id: '/basics/verbs',
+  path: '/basics/verbs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BasicsWeatherRoute = BasicsWeatherRouteImport.update({
   id: '/basics/weather',
   path: '/basics/weather',
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/basics/order': typeof BasicsOrderRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
+  '/basics/verbs': typeof BasicsVerbsRoute
   '/basics/weather': typeof BasicsWeatherRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/basics/order': typeof BasicsOrderRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
+  '/basics/verbs': typeof BasicsVerbsRoute
   '/basics/weather': typeof BasicsWeatherRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/basics/order': typeof BasicsOrderRoute
   '/basics/prefectures': typeof BasicsPrefecturesRoute
   '/basics/time': typeof BasicsTimeRoute
+  '/basics/verbs': typeof BasicsVerbsRoute
   '/basics/weather': typeof BasicsWeatherRoute
   '/grammar/$pointId': typeof GrammarPointIdRoute
   '/grammar/sentences': typeof GrammarSentencesRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/basics/order'
     | '/basics/prefectures'
     | '/basics/time'
+    | '/basics/verbs'
     | '/basics/weather'
     | '/grammar/$pointId'
     | '/grammar/sentences'
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/basics/order'
     | '/basics/prefectures'
     | '/basics/time'
+    | '/basics/verbs'
     | '/basics/weather'
     | '/grammar/$pointId'
     | '/grammar/sentences'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/basics/order'
     | '/basics/prefectures'
     | '/basics/time'
+    | '/basics/verbs'
     | '/basics/weather'
     | '/grammar/$pointId'
     | '/grammar/sentences'
@@ -389,6 +401,7 @@ export interface RootRouteChildren {
   BasicsOrderRoute: typeof BasicsOrderRoute
   BasicsPrefecturesRoute: typeof BasicsPrefecturesRoute
   BasicsTimeRoute: typeof BasicsTimeRoute
+  BasicsVerbsRoute: typeof BasicsVerbsRoute
   BasicsWeatherRoute: typeof BasicsWeatherRoute
   GrammarPointIdRoute: typeof GrammarPointIdRoute
   GrammarSentencesRoute: typeof GrammarSentencesRoute
@@ -514,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BasicsTimeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/basics/verbs': {
+      id: '/basics/verbs'
+      path: '/basics/verbs'
+      fullPath: '/basics/verbs'
+      preLoaderRoute: typeof BasicsVerbsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/basics/weather': {
       id: '/basics/weather'
       path: '/basics/weather'
@@ -629,6 +649,7 @@ const rootRouteChildren: RootRouteChildren = {
   BasicsOrderRoute: BasicsOrderRoute,
   BasicsPrefecturesRoute: BasicsPrefecturesRoute,
   BasicsTimeRoute: BasicsTimeRoute,
+  BasicsVerbsRoute: BasicsVerbsRoute,
   BasicsWeatherRoute: BasicsWeatherRoute,
   GrammarPointIdRoute: GrammarPointIdRoute,
   GrammarSentencesRoute: GrammarSentencesRoute,
