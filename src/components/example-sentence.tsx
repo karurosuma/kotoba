@@ -6,7 +6,7 @@ import type { Example, Locale } from "@/lib/content/types";
 export function ExampleSentence({
   example,
   locale,
-  speak,
+  speak = true,
 }: {
   example: Example;
   locale: Locale;
