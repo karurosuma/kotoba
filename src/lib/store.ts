@@ -131,6 +131,14 @@ function sliceOf(state: CourseSlice): CourseSlice {
   };
 }
 
+function keepBook(
+  state: CourseSlice & { courseId: string; books: Record<string, CourseSlice> },
+  patch: Partial<CourseSlice>,
+) {
+  const slice = { ...sliceOf(state), ...patch };
+  return { ...patch, books: { ...state.books, [state.courseId]: slice } };
+}
+
 const initial = {
   locale: "zh" as Locale,
   theme: "system" as ThemeMode,
@@ -192,10 +200,11 @@ export const useProgress = create<ProgressState>()(
             interval,
             due: Date.now() + interval * DAY,
           };
+          const words = { ...state.words, [id]: next };
           return {
             ...withStudy(state),
             xp: state.xp + xp,
-            words: { ...state.words, [id]: next },
+            ...keepBook(state, { words }),
           };
         }),
       recordAttempt: (attempt) =>
@@ -203,24 +212,19 @@ export const useProgress = create<ProgressState>()(
           if (state.attempts.some((row) => row.nonce === attempt.nonce)) return state;
           const ratio = attempt.total === 0 ? 0 : attempt.score / attempt.total;
           const gained = attempt.score * 5 + (ratio >= 0.7 ? 20 : 0);
+          const attempts = [attempt, ...state.attempts].slice(0, 40);
           return {
             ...withStudy(state),
             xp: state.xp + gained,
-            attempts: [attempt, ...state.attempts].slice(0, 40),
+            ...keepBook(state, { attempts }),
           };
         }),
       markGrammar: (id) =>
-        set((state) => ({
-          grammarDone: { ...state.grammarDone, [id]: true },
-        })),
+        set((state) => keepBook(state, { grammarDone: { ...state.grammarDone, [id]: true } })),
       markParticle: (id) =>
-        set((state) => ({
-          particlesDone: { ...state.particlesDone, [id]: true },
-        })),
+        set((state) => keepBook(state, { particlesDone: { ...state.particlesDone, [id]: true } })),
       markArticle: (id) =>
-        set((state) => ({
-          articlesDone: { ...state.articlesDone, [id]: true },
-        })),
+        set((state) => keepBook(state, { articlesDone: { ...state.articlesDone, [id]: true } })),
       reset: () =>
         set((state) => ({
           ...initial,

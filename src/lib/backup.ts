@@ -68,7 +68,16 @@ export function buildBackup(): BackupFile {
       theme: state.theme,
       showRomaji: state.showRomaji,
       courseId: state.courseId,
-      books: state.books,
+      books: {
+        ...state.books,
+        [state.courseId]: {
+          words: state.words,
+          grammarDone: state.grammarDone,
+          particlesDone: state.particlesDone,
+          articlesDone: state.articlesDone,
+          attempts: state.attempts,
+        },
+      },
       xp: state.xp,
       streak: state.streak,
       lastStudyDate: state.lastStudyDate,
@@ -132,7 +141,7 @@ export function applyBackup(data: BackupFile) {
   );
   const books = {
     ...saved,
-    [courseId]: saved[courseId] ?? slice,
+    [courseId]: slice,
   };
   const active = books[courseId] ?? slice;
   useProgress.setState({
