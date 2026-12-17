@@ -71,6 +71,22 @@ function tabActive(ids: readonly string[], to: string) {
   return ids.some((id) => id === to || id.startsWith(`${to}/`));
 }
 
+function courseSection(pathname: string) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return (
+    path === "/words" ||
+    path.startsWith("/words/") ||
+    path === "/grammar" ||
+    path.startsWith("/grammar/") ||
+    path === "/particles" ||
+    path.startsWith("/particles/") ||
+    path === "/reading" ||
+    path.startsWith("/reading/") ||
+    path === "/assess" ||
+    path.startsWith("/assess/")
+  );
+}
+
 function courseModule(pathname: string) {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (/^\/words\/(?!drill$|identify$)[^/]+$/.test(path)) return "/words" as const;
@@ -81,14 +97,25 @@ function courseModule(pathname: string) {
   return null;
 }
 
-function CourseSelect({ className }: { className?: string }) {
+function CoursePicker() {
+  const locale = useProgress((state) => state.locale);
+  const options = useStudyCatalog();
+  if (options.length === 0) return null;
+  return (
+    <div className="mb-8">
+      <p className="text-xs font-medium tracking-widest text-muted-foreground">{copy.courses[locale]}</p>
+      <CourseSelect allowSingle className="mt-3 w-full" />
+    </div>
+  );
+}
+function CourseSelect({ className, allowSingle = false }: { className?: string; allowSingle?: boolean }) {
   const locale = useProgress((state) => state.locale);
   const courseId = useProgress((state) => state.courseId);
   const setCourse = useProgress((state) => state.setCourse);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const options = useStudyCatalog();
-  if (options.length < 2) return null;
+  if (options.length === 0 || (!allowSingle && options.length < 2)) return null;
   const selected = options.some((entry) => entry.id === courseId) ? courseId : options[0].id;
   return (
     <select
@@ -381,6 +408,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const ids = useMatchedIds();
   const ready = useMounted();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const inCourse = courseSection(pathname);
   useEffect(() => {
     document.documentElement.lang = locale === "ja" ? "ja" : "zh-Hant";
   }, [locale]);
@@ -406,7 +434,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <NavLinks ready={ready} />
           <div className="mt-auto grid gap-2 px-1 pt-6">
-            <CourseSelect className="w-full" />
+            {inCourse ? <CourseSelect className="w-full" /> : null}
             <div className="flex items-center gap-2">
               <LocaleSelect />
               <ThemeButton />
@@ -426,7 +454,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
             <div className="flex min-w-0 items-center gap-2">
               <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
-                <CourseSelect className="w-28 shrink-0" />
+                {inCourse ? <CourseSelect className="w-36 shrink-0" /> : null}
                 <LocaleSelect />
               </div>
               <ThemeButton />
@@ -440,6 +468,7 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           <FirstLoadPack />
           <main key={`${pathname}:${courseId}`} className="page-enter mx-auto w-full max-w-5xl px-4 pt-6 pb-nav md:px-8 md:pt-10 md:pb-16">
+            {inCourse ? null : <CoursePicker />}
             <Suspense fallback={null}>{children}</Suspense>
           </main>
         </div>
