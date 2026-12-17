@@ -1,1 +1,1 @@
-export const revision = "6a79366";
+export const revision = "23c0b17";

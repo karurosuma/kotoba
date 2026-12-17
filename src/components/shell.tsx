@@ -97,17 +97,6 @@ function courseModule(pathname: string) {
   return null;
 }
 
-function CoursePicker() {
-  const locale = useProgress((state) => state.locale);
-  const options = useStudyCatalog();
-  if (options.length === 0) return null;
-  return (
-    <div className="mb-8">
-      <p className="text-xs font-medium tracking-widest text-muted-foreground">{copy.courses[locale]}</p>
-      <CourseSelect allowSingle className="mt-3 w-full" />
-    </div>
-  );
-}
 function CourseSelect({ className, allowSingle = false }: { className?: string; allowSingle?: boolean }) {
   const locale = useProgress((state) => state.locale);
   const courseId = useProgress((state) => state.courseId);
@@ -468,7 +457,6 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           <FirstLoadPack />
           <main key={`${pathname}:${courseId}`} className="page-enter mx-auto w-full max-w-5xl px-4 pt-6 pb-nav md:px-8 md:pt-10 md:pb-16">
-            {inCourse ? null : <CoursePicker />}
             <Suspense fallback={null}>{children}</Suspense>
           </main>
         </div>
