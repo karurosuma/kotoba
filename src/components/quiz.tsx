@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
-import { speakJapanese, stopJapanese } from "@/lib/speak";
+import { speakJapanese, speakJapaneseParts, stopJapanese } from "@/lib/speak";
 import type { Locale, Question } from "@/lib/content/types";
 import { useProgress, type Attempt } from "@/lib/store";
 import { Button } from "./ui";
@@ -44,6 +44,58 @@ function reviewKey(question: Question, locale: Locale) {
   if (question.kind === "boolean") return booleanLabel(question.answer, locale);
   if (question.kind === "order") return question.answer.join("");
   return question.answer;
+}
+
+function ArticleColumn({ text, locale }: { text: string; locale: Locale }) {
+  const paragraphs = text
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const [hearing, setHearing] = useState(false);
+
+  useEffect(() => () => stopJapanese(), []);
+
+  if (paragraphs.length === 0) return null;
+
+  function listen() {
+    if (hearing) {
+      stopJapanese();
+      setHearing(false);
+      return;
+    }
+    setHearing(true);
+    speakJapaneseParts(paragraphs, () => setHearing(false));
+  }
+
+  return (
+    <div className="mx-auto mt-8 max-w-xl">
+      <div className="flex justify-center">
+        <button
+          type="button"
+          aria-pressed={hearing}
+          onClick={listen}
+          className={cn("press min-h-11 rounded-full border border-border px-4 text-sm", hearing ? "bg-secondary" : "bg-card")}
+        >
+          {hearing ? copy.stopListen[locale] : copy.listen[locale]}
+        </button>
+      </div>
+      <div className="mt-4 bg-card px-5 py-10 sm:px-10 sm:py-14">
+        {paragraphs.map((paragraph, paragraphIndex) => {
+          const lead = paragraphIndex === 0;
+          const first = paragraph.slice(0, 1);
+          const rest = paragraph.slice(1);
+          return (
+            <section key={`${paragraphIndex}-${paragraph.slice(0, 16)}`} className="clear-both mb-12 flow-root last:mb-0">
+              <p lang="ja" className="font-display text-[1.45rem] leading-[1.95] tracking-wide">
+                {lead ? <span className="float-left mt-1 mr-3 font-display text-6xl leading-none">{first}</span> : null}
+                {lead ? rest : paragraph}
+              </p>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export function QuizRunner({
@@ -92,6 +144,7 @@ export function QuizRunner({
   indexRef.current = index;
 
   const question = questions[index];
+  const assess = kind === "assignment" || kind === "exam" || kind === "practice";
 
   function currentRaw(q: Question | undefined) {
     if (!q) return undefined;
@@ -220,11 +273,7 @@ export function QuizRunner({
                     {itemIndex + 1} · {ok ? copy.correct[locale] : copy.incorrect[locale]}
                   </p>
                   <p className="mt-1">{item.prompt[locale]}</p>
-                  {item.kind === "boolean" && item.stimulus ? (
-                    <p lang="ja" className="mt-2 text-sm leading-7 whitespace-pre-wrap">
-                      {item.stimulus}
-                    </p>
-                  ) : null}
+                  {item.kind === "boolean" && item.stimulus ? <ArticleColumn text={item.stimulus} locale={locale} /> : null}
                   {item.kind === "boolean" ? (
                     <p className="mt-2 font-display text-xl">{item.statement[locale] || item.statement.ja}</p>
                   ) : null}
@@ -282,6 +331,7 @@ export function QuizRunner({
 
   return (
     <section>
+      {assess ? <div className="mb-6">{back}</div> : null}
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           {kicker ? (
@@ -307,11 +357,7 @@ export function QuizRunner({
           style={{ width: `${(index / questions.length) * 100}%` }}
         />
       </div>
-      {question.kind === "boolean" && question.stimulus ? (
-        <p lang="ja" className="mt-8 border-y border-border py-4 text-base leading-8 whitespace-pre-wrap">
-          {question.stimulus}
-        </p>
-      ) : null}
+      {question.kind === "boolean" && question.stimulus ? <ArticleColumn text={question.stimulus} locale={locale} /> : null}
       <p className="mt-8 text-lg">{question.prompt[locale]}</p>
       {question.kind === "choice" && question.stimulus ? (
         <p lang="ja" className="mt-3 font-display text-3xl">
@@ -476,6 +522,11 @@ export function QuizRunner({
             onClick={() => commitAndGo(last ? "end" : index + 1)}
           >
             {last ? copy.submit[locale] : copy.next[locale]}
+          </Button>
+        ) : null}
+        {assess && (mode === "exam" || !checked) ? (
+          <Button variant="outline" onClick={() => commitAndGo(last ? "end" : index + 1)}>
+            {copy.skip[locale]}
           </Button>
         ) : null}
         {question.kind === "order" && !checked ? (

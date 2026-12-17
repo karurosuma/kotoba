@@ -330,6 +330,7 @@ export const copy = {
   practice: t("確認", "自測"),
   check: t("確認", "檢查"),
   next: t("次へ", "下一題"),
+  skip: t("飛ばす", "跳過"),
   finish: t("結果を見る", "檢視結果"),
   correct: t("正解", "正確"),
   incorrect: t("惜しい", "差一點"),
