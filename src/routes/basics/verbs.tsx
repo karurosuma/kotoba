@@ -257,6 +257,87 @@ const chart: { label: keyof typeof copy; forms: Form[] }[] = [
   },
 ];
 
+const predHeads: Form[] = [
+  { jp: "高い", kana: "たかい" },
+  { jp: "静か", kana: "しずか" },
+  { jp: "学生", kana: "がくせい" },
+];
+
+const predicates: { label: Localized; forms: Form[] }[] = [
+  {
+    label: L("現在・普通", "現在・口語"),
+    forms: [
+      { jp: "高い", kana: "たかい" },
+      { jp: "静かだ", kana: "しずかだ" },
+      { jp: "学生だ", kana: "がくせいだ" },
+    ],
+  },
+  {
+    label: L("現在・丁寧", "現在・禮貌"),
+    forms: [
+      { jp: "高いです", kana: "たかいです" },
+      { jp: "静かです", kana: "しずかです" },
+      { jp: "学生です", kana: "がくせいです" },
+    ],
+  },
+  {
+    label: L("否定・普通", "否定・口語"),
+    forms: [
+      { jp: "高くない", kana: "たかくない" },
+      { jp: "静かじゃない", kana: "しずかじゃない" },
+      { jp: "学生じゃない", kana: "がくせいじゃない" },
+    ],
+  },
+  {
+    label: L("否定・丁寧", "否定・禮貌"),
+    forms: [
+      { jp: "高くありません", kana: "たかくありません" },
+      { jp: "静かではありません", kana: "しずかではありません" },
+      { jp: "学生ではありません", kana: "がくせいではありません" },
+    ],
+  },
+  {
+    label: L("過去・普通", "過去・口語"),
+    forms: [
+      { jp: "高かった", kana: "たかかった" },
+      { jp: "静かだった", kana: "しずかだった" },
+      { jp: "学生だった", kana: "がくせいだった" },
+    ],
+  },
+  {
+    label: L("過去・丁寧", "過去・禮貌"),
+    forms: [
+      { jp: "高かったです", kana: "たかかったです" },
+      { jp: "静かでした", kana: "しずかでした" },
+      { jp: "学生でした", kana: "がくせいでした" },
+    ],
+  },
+  {
+    label: L("否定過去", "否定過去"),
+    forms: [
+      { jp: "高くなかった", kana: "たかくなかった" },
+      { jp: "静かじゃなかった", kana: "しずかじゃなかった" },
+      { jp: "学生じゃなかった", kana: "がくせいじゃなかった" },
+    ],
+  },
+  {
+    label: L("否定過去・丁寧", "否定過去・禮貌"),
+    forms: [
+      { jp: "高くありませんでした", kana: "たかくありませんでした" },
+      { jp: "静かではありませんでした", kana: "しずかではありませんでした" },
+      { jp: "学生ではありませんでした", kana: "がくせいではありませんでした" },
+    ],
+  },
+  {
+    label: L("て・で", "て・で"),
+    forms: [
+      { jp: "高くて", kana: "たかくて" },
+      { jp: "静かで", kana: "しずかで" },
+      { jp: "学生で", kana: "がくせいで" },
+    ],
+  },
+];
+
 const notes = {
   classes: L("例は五段の「飲む」、一段の「食べる」、そして「する」「来る」。", "例子是五段的「飲む」、一段的「食べる」，以及「する」和「来る」。"),
   present: L(
@@ -279,6 +360,10 @@ const notes = {
     "一段の可能と受身はどちらも「られる」。口語の可能は「食べれる」とも言います。五段の使役受身は「飲まされる」とも言います。",
     "一段的可能和被動都是「られる」。口語的可能也說「食べれる」。五段的被役也說「飲まされる」。",
   ),
+  pred: L(
+    "い形容詞は「い」が動きます。な形容詞と名詞は「だ・です」が動きます。進行形はありません。名詞の前は「高い本」「静かなへや」。口語の否定は「高くないです」「静かじゃないです」とも言います。",
+    "い形容詞是「い」在變。な形容詞和名詞是「だ・です」在變。沒有進行形。名詞前面是「高い本」「静かなへや」。口語的否定也說「高くないです」「静かじゃないです」。",
+  ),
 };
 
 function FormButton({ form, large = false }: { form: Form; large?: boolean }) {
@@ -297,9 +382,11 @@ function FormButton({ form, large = false }: { form: Form; large?: boolean }) {
 function Grid({
   rows,
   locale,
+  columns = heads,
 }: {
   rows: { label: Localized | string; forms: Form[] }[];
   locale: "ja" | "zh";
+  columns?: Form[];
 }) {
   return (
     <div className="mt-4 overflow-x-auto border-y border-border">
@@ -307,7 +394,7 @@ function Grid({
         <thead>
           <tr>
             <th className="w-28 py-3 pr-3" />
-            {heads.map((head) => (
+            {columns.map((head) => (
               <th key={head.kana} className="py-3 pr-4 font-normal">
                 <span lang="ja" className="block font-display text-lg">
                   {head.jp}
@@ -440,6 +527,12 @@ function VerbsPage() {
         <h2 className="font-display text-2xl">{L("変化の一覧", "變化一覽")[locale]}</h2>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">{notes.chart[locale]}</p>
         <Grid rows={chart} locale={locale} />
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-display text-2xl">{L("い形容詞・な形容詞・名詞", "い形容詞、な形容詞、名詞")[locale]}</h2>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{notes.pred[locale]}</p>
+        <Grid rows={predicates} locale={locale} columns={predHeads} />
       </section>
     </div>
   );
