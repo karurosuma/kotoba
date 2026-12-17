@@ -89,19 +89,108 @@ async function storeResponse(cache: Cache, url: string, response: Response) {
   headers.delete("content-length");
   headers.delete("vary");
   const body = await response.blob();
-  await cache.put(url, new Response(body, { status: response.status, statusText: response.statusText, headers }));
+  try {
+    await cache.put(url, new Response(body, { status: response.status, statusText: response.statusText, headers }));
+  } catch {
+    await idbPut(url, body, headers.get("content-type") || "application/octet-stream");
+  }
+}
+
+const PACK_DB = "kotoba-pack";
+const PACK_STORE = "files";
+
+type PackedFile = { body: Blob; type: string };
+
+function openPack(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PACK_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(PACK_STORE)) db.createObjectStore(PACK_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function withPack<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await openPack();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(PACK_STORE, mode);
+      const request = run(tx.objectStore(PACK_STORE));
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+function idbHas(url: string) {
+  return withPack("readonly", (store) => store.getKey(url))
+    .then((key) => key !== undefined)
+    .catch(() => false);
+}
+
+function idbPut(url: string, body: Blob, type: string) {
+  const record: PackedFile = { body, type };
+  return withPack("readwrite", (store) => store.put(record, url)).then(() => undefined);
+}
+
+function idbDelete(url: string) {
+  return withPack("readwrite", (store) => store.delete(url))
+    .then(() => undefined)
+    .catch(() => undefined);
+}
+
+async function pruneIdb(keep: Set<string>) {
+  const db = await openPack();
+  try {
+    const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+      const tx = db.transaction(PACK_STORE, "readonly");
+      const request = tx.objectStore(PACK_STORE).getAllKeys();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const stale = keys.filter((key) => typeof key === "string" && !keep.has(key));
+    if (stale.length === 0) return;
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(PACK_STORE, "readwrite");
+      const store = tx.objectStore(PACK_STORE);
+      for (const key of stale) store.delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 async function putUrl(cache: Cache, url: string): Promise<"hit" | "ok" | "fail"> {
   try {
-    if (await cache.match(url)) return "hit";
+    const cached = await cache.match(url);
+    if (cached?.ok) return "hit";
   } catch {
     /* iOS can throw on a damaged entry. Replace it. */
   }
-  const response = await fetch(url, { cache: "reload" });
+  if (await idbHas(url)) return "hit";
+  const response = await fetch(url);
   if (!response.ok) return "fail";
-  await storeResponse(cache, url, response);
-  return "ok";
+  const headers = new Headers(response.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  headers.delete("vary");
+  const body = await response.blob();
+  const type = headers.get("content-type") || body.type || "application/octet-stream";
+  try {
+    await cache.put(url, new Response(body.slice(0, body.size, type), { status: response.status, headers }));
+    await idbDelete(url);
+    return "ok";
+  } catch {
+    await idbPut(url, body, type);
+    return "ok";
+  }
 }
 
 function isQuota(error: unknown) {
@@ -126,32 +215,53 @@ async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> 
   }
   const base = appBase();
   const cache = await caches.open(OFFLINE_CACHE);
+  const keep = new Set(version.files.map((file) => new URL(file, base).href));
   let show = !readBuild();
   let done = 0;
   const report = (phase: OfflinePack["phase"]) => emit({ phase, done, total: version.files.length, show });
   report("saving");
-  let failed = false;
+  const failed: string[] = [];
   for (const file of version.files) {
+    await whenVisible();
     const url = new URL(file, base).href;
     let result: "hit" | "ok" | "fail" = "fail";
     try {
       result = await putUrl(cache, url);
     } catch (error) {
       try {
-        if (isQuota(error) && runningBuild() === version.id) await pruneAssets(cache, base, version.files);
+        if (isQuota(error)) {
+          await pruneAssets(cache, base, version.files);
+          await pruneIdb(keep);
+        }
         result = await putUrl(cache, url);
       } catch {
         result = "fail";
       }
     }
     if (result !== "hit") show = true;
-    if (result === "fail") failed = true;
+    if (result === "fail") failed.push(url);
     done += 1;
     report("saving");
   }
-  if (failed) {
-    report("partial");
-    return "partial";
+  if (failed.length > 0) {
+    try {
+      await pruneAssets(cache, base, version.files);
+      await pruneIdb(keep);
+    } catch {
+      /* A full disk still has to retry the missing files. */
+    }
+    for (const url of failed) {
+      await whenVisible();
+      try {
+        if ((await putUrl(cache, url)) === "fail") {
+          report("partial");
+          return "partial";
+        }
+      } catch {
+        report("partial");
+        return "partial";
+      }
+    }
   }
   if (readBuild() !== version.id) {
     try {
@@ -177,6 +287,7 @@ async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> 
   if (runningBuild() === version.id) {
     try {
       await pruneAssets(cache, base, version.files);
+      await pruneIdb(keep);
     } catch {
       /* old files can stay until a later save */
     }
@@ -189,6 +300,18 @@ async function storeVersion(version: VersionFile): Promise<"saved" | "partial"> 
   writeBuild(version.id);
   report("saved");
   return "saved";
+}
+
+function whenVisible() {
+  if (typeof document === "undefined" || !document.hidden) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", done);
+      resolve();
+    };
+    document.addEventListener("visibilitychange", done);
+  });
 }
 
 function enqueue<T>(job: () => Promise<T>): Promise<T> {
@@ -236,6 +359,9 @@ export function startOfflineSave() {
     if (readBuild()) emit({ phase: "saved", done: 0, total: 0, show: false });
     return;
   }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && pack.phase === "partial") run();
+  });
   kick();
 }
 

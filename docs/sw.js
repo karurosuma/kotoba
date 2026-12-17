@@ -1,4 +1,40 @@
 const CACHE = "kotoba-v2";
+const PACK_DB = "kotoba-pack";
+const PACK_STORE = "files";
+
+function openPack() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PACK_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(PACK_STORE)) db.createObjectStore(PACK_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function packed(url) {
+  const db = await openPack();
+  try {
+    const clean = new URL(url);
+    clean.search = "";
+    clean.hash = "";
+    return await new Promise((resolve, reject) => {
+      const request = db.transaction(PACK_STORE, "readonly").objectStore(PACK_STORE).get(clean.href);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+function packedResponse(record) {
+  if (!record?.body) return null;
+  const type = record.type || "application/octet-stream";
+  return new Response(record.body, { headers: { "content-type": type } });
+}
 
 function scopeUrl(path) {
   return new URL(path, self.registration.scope);
@@ -34,10 +70,26 @@ function isAsset(pathname) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(request);
-  if (cached) return cached;
+  try {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+  } catch {
+    /* iOS can throw on a damaged entry. */
+  }
+  try {
+    const saved = packedResponse(await packed(request.url));
+    if (saved) return saved;
+  } catch {
+    /* The network can still answer. */
+  }
   const response = await fetch(request);
-  if (response.ok) await cache.put(request, response.clone());
+  if (response.ok) {
+    try {
+      await cache.put(request, response.clone());
+    } catch {
+      /* A file iOS will not cache is stored by the page. */
+    }
+  }
   return response;
 }
 
