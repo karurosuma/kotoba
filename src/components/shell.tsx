@@ -83,7 +83,9 @@ function courseSection(pathname: string) {
     path === "/reading" ||
     path.startsWith("/reading/") ||
     path === "/assess" ||
-    path.startsWith("/assess/")
+    path.startsWith("/assess/") ||
+    path === "/progress" ||
+    path.startsWith("/progress/")
   );
 }
 
